@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GP-200 Custom Editor — Éditeur communautaire pour Valeton GP-200</title>
+<meta name="description" content="Suite de bureau Windows avancée d'édition et de studio pour le processeur multi-effets Valeton GP-200, pour guitare et basse. Routage Dual Chain, Amp & Cab Studio, gestion NAM/SnapTone/IR, AI Preset Studio, accordeur, mesure de loudness et Jam Studio.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">GP-200 <span class="accent">Custom Editor</span></a>
+    <nav>
+      <a href="index.html" class="active">Accueil</a>
+      <a href="guide.html">Guide</a>
+      <a href="download.html">Télécharger</a>
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">GitHub</a>
+      <span class="lang-switch"><a href="../index.html">EN</a><a href="../de/index.html">DE</a><a href="../es/index.html">ES</a><a href="../pt/index.html">PT</a><a href="../fr/index.html" class="active">FR</a><a href="../zh/index.html">ZH</a><a href="../ru/index.html">RU</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>GP-200 <span class="accent">Custom Editor</span></h1>
+    <p class="lead">Une suite de bureau Windows avancée d'édition et de studio pour le
+    <strong>Valeton GP-200</strong> multi-effets — conçue pour la guitare <em>et</em> la basse.
+    Parcourez les 256 presets, éditez chaque bloc, routez des chaînes doubles parallèles, chargez des modèles NAM et des IR,
+    générez des presets avec l'IA, accordez, mesurez la loudness et jouez avec des stems séparés.</p>
+    <a class="btn" href="download.html">Télécharger la dernière version</a>
+    <a class="btn secondary" href="guide.html">Lire le guide</a>
+    <p class="muted" style="margin-top:1rem">Compatible avec le firmware officiel <strong>Stock</strong> et les profils communautaires
+    <strong>Custom / MX42</strong> (sélectionnables dans <em>Paramètres &gt; Éditeur &gt; Général</em>).</p>
+    <img class="screenshot" src="../GP200CUSTOM%20EDITOR.PNG" alt="Fenêtre principale du GP-200 Custom Editor avec la chaîne de presets et les contrôles">
+  </section>
+
+  <div class="callout warn">
+    <p><strong>Logiciel bêta.</strong> Cet éditeur communautaire est en développement actif et n'est pas encore
+    recommandé pour un usage live critique. La synchronisation et les cas limites matériels sont encore optimisés.
+    Faites toujours des sauvegardes de vos presets avant de synchroniser — l'éditeur crée aussi des sauvegardes automatiques avant chaque écriture.</p>
+  </div>
+
+  <h2>Ce qu'il fait</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>Routage Dual Chain A/B</h3>
+      <p>Divisez le signal en branches parallèles avec blend, alignement en sous-échantillons et inversion de phase sur la branche B.
+      Idéal pour les rigs de basse clean/drive en parallèle ou les setups guitare wet/dry. Synchronisez tout le bloc de routage vers le pédalier en une action.</p>
+    </div>
+    <div class="card">
+      <h3>Amp &amp; Cab Room Studio</h3>
+      <p>Un espace dédié à la tête d'ampli : Gain/EQ/Presence/Master, noise gate intégré, EQ paramétrique graphique 5 bandes
+      et simulation de cabine/microphone avec coupes graves/aigus et distance de micro.</p>
+    </div>
+    <div class="card">
+      <h3>Morphing de blocs (Slot Morphing)</h3>
+      <p>Clic droit sur un bloc de la chaîne pour le muter/échanger entre les 11 modules (WAH, PRE, DST, AMP, NR, CAB,
+      EQ, MOD, DLY, RVB, VOL) en gardant un chemin de signal cohérent.</p>
+    </div>
+    <div class="card">
+      <h3>AI Preset Studio</h3>
+      <p>Générez des presets complets et des banques de 4 scènes avec de vrais modèles d'IA (Google Gemini, Anthropic Claude,
+      OpenRouter ou un modèle local Ollama/LM Studio sur votre machine). Décrivez le son, affinez en langage naturel
+      et injectez des propositions dans un slot de test avec sauvegarde automatique.</p>
+    </div>
+    <div class="card">
+      <h3>Gestion NAM, SnapTone et IR</h3>
+      <p>Gérez 32 slots NAM matériels, convertissez des modèles NAM en fichiers SnapTone <code>.clo</code> exacts en octets
+      et chargez des réponses impulsionnelles (WAV 44,1/48 kHz) avec un rééchantillonneur intégré.</p>
+    </div>
+    <div class="card">
+      <h3>Scènes et footswitches</h3>
+      <p>Quatre scènes de performance (A/B/C/D) par preset, modes footswitch Patch/Stomp/User et matrice visuelle d'assignation CTRL —
+      synchronisés vers le pédalier via le protocole SFU1.</p>
+    </div>
+    <div class="card">
+      <h3>Accordeur stroboscopique</h3>
+      <p>Accordeur stroboscopique haute précision avec grande note affichée, fréquence exacte en Hz et vu-mètre d'entrée.
+      Fonctionne localement depuis votre entrée audio sélectionnée — guitare ou basse.</p>
+    </div>
+    <div class="card">
+      <h3>Outils de loudness BS.1770</h3>
+      <p>Mesure de loudness en temps réel (LUFS momentané et intégré) et auto-nivellement en un clic du preset actif
+      à −14 LUFS (streaming) ou −16 LUFS.</p>
+    </div>
+    <div class="card">
+      <h3>Jam &amp; Stem Studio</h3>
+      <p>Espace multipiste façon BandLab : séparez les morceaux en 6 stems (guitare, chant, piano, batterie, basse, autres),
+      mutez/soloez les pistes, enregistrez en direct et déclenchez des changements de preset/scène depuis la timeline.</p>
+    </div>
+    <div class="card">
+      <h3>Bibliothèque de 256 presets</h3>
+      <p>Lisez et parcourez les 64 banques × 4 slots, recherchez par nom ou position, favoris et setlists de morceaux,
+      importez/exportez des <code>.prst</code> et des archives ZIP, sauvegardes complètes de banque.</p>
+    </div>
+    <div class="card">
+      <h3>Analyse tonale audio</h3>
+      <p>Analysez l'audio de référence localement (MP3/WAV/M4A/AAC) : facteur de crête, équilibre spectral en 6 bandes,
+      centroïde spectral et estimation du tempo — un point de départ pour reproduire un son enregistré.</p>
+    </div>
+    <div class="card">
+      <h3>Sécurité matérielle</h3>
+      <p>Validation stricte des <code>.clo</code> (8840 octets, en-tête VTSI, CRC), sauvegardes automatiques avant chaque écriture,
+      vérification par relecture et aucun flash de firmware ni reset d'usine dans l'app.</p>
+    </div>
+  </div>
+
+  <h2>Démarrez en trois étapes</h2>
+  <ol class="steps">
+    <li><strong>Téléchargez</strong> le ZIP de la version depuis la <a href="download.html">page de téléchargement</a>,
+    extrayez le dossier complet et lancez <code>GP200 Replica.exe</code>. Gardez le dossier ensemble —
+    <code>runtime</code>, <code>Data</code> et <code>Converter</code> appartiennent à l'exe.</li>
+    <li><strong>Connectez</strong> le GP-200 en USB (mode USB du pédalier sur MIDI/éditeur), lancez l'éditeur
+    et attendez que l'indicateur de connexion affiche la synchro live. La bibliothèque de 256 presets se charge automatiquement en arrière-plan.</li>
+    <li><strong>Parcourez et jouez :</strong> cliquez un preset dans la liste de droite (ou naviguez avec les flèches et Entrée) —
+    le pédalier et l'interface changent ensemble. Éditez les blocs de la chaîne, puis Save pour enregistrer.</li>
+  </ol>
+  <p>Détails, workflows et dépannage dans le <a href="guide.html">guide utilisateur</a>.</p>
+
+  <h2>Configuration requise</h2>
+  <ul>
+    <li>Windows 10/11 x64</li>
+    <li>Valeton GP-200 connecté en USB (câble de données)</li>
+    <li>ZIP de version : aucune installation .NET requise — le runtime est inclus dans le dossier <code>runtime</code></li>
+    <li>Compiler depuis les sources : SDK .NET épinglé dans <code>global.json</code> (voir le guide)</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>Un seul éditeur à la fois.</strong> N'exécutez qu'un seul éditeur GP-200 à la fois (celui-ci ou l'officiel Valeton).
+    Deux éditeurs ouvrant les ports MIDI à chaque requête se privent mutuellement — les réponses vont à l'app qui détient l'entrée à cet instant.</p>
+  </div>
+</main>
+
+<footer>
+  <p>GP-200 Custom Editor — développement communautaire indépendant, sans affiliation, parrainage ni approbation de Valeton ou Sunvalley Group.
+  Publié sous GPL-3.0-only.<br>
+  <a href="guide.html">Guide</a> · <a href="download.html">Télécharger</a> ·
+  <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">Code source</a></p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>下载 — GP-200 Custom Editor</title>
+<meta name="description" content="下载适用于 Windows 的 GP-200 Custom Editor 最新版本。按钮会自动链接到 GitHub 最新发布。">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">GP-200 <span class="accent">Custom Editor</span></a>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="guide.html">指南</a>
+      <a href="download.html" class="active">下载</a>
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">GitHub</a>
+      <span class="lang-switch"><a href="../download.html">EN</a><a href="../de/download.html">DE</a><a href="../es/download.html">ES</a><a href="../pt/download.html">PT</a><a href="../fr/download.html">FR</a><a href="../zh/download.html" class="active">ZH</a><a href="../ru/download.html">RU</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>下载</h1>
+    <p class="lead">下方按钮始终自动指向<strong>最新发布版本</strong> —
+    无需查找版本号。</p>
+    <p id="releaseInfo" class="muted">正在向 GitHub 查询最新发布…</p>
+    <p>
+      <a id="downloadBtn" class="btn" href="https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest" target="_blank" rel="noopener">下载最新版本</a>
+      <a id="notesBtn" class="btn secondary" href="https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest" target="_blank" rel="noopener">发布说明</a>
+    </p>
+    <p class="muted">直接链接：
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest" target="_blank" rel="noopener">最新版本</a> ·
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor/releases" target="_blank" rel="noopener">全部发布</a> ·
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">源代码</a>
+    </p>
+  </section>
+
+  <h2>一分钟完成安装</h2>
+  <ol class="steps">
+    <li>从最新发布下载 ZIP 文件（<code>GP200-Community-Editor-win-x64.zip</code>）。</li>
+    <li>将<strong>完整文件夹</strong>解压到任意位置。<code>GP200 Replica.exe</code> 需要其旁边的
+    <code>runtime</code>、<code>Data</code> 和 <code>Converter</code> 文件夹 — 运行时已包含，无需另行安装 .NET。</li>
+    <li>通过 USB 连接 GP-200（踏板 USB 模式：MIDI/编辑器），关闭其他正在使用 GP-200 的编辑器/DAW，
+    然后运行 <code>GP200 Replica.exe</code>。</li>
+    <li>首次启动时按提示选择固件配置（Stock 或 Custom/MX42），等待连接徽标显示实时同步，
+    并让 256 预设库完成加载。</li>
+  </ol>
+
+  <div class="callout warn">
+    <p><strong>Beta 软件：</strong>正在积极开发中 — 尚不推荐用于关键的现场演出。
+    同步前请备份预设（编辑器也会在每次写入前自动备份）。
+    如果出现 Windows SmartScreen 提示，请仅在信任本仓库来源时继续。</p>
+  </div>
+
+  <h2>系统要求</h2>
+  <ul>
+    <li>Windows 10/11 x64</li>
+    <li>通过 USB 数据线连接的 Valeton GP-200</li>
+    <li>发布 ZIP：无需安装其他组件（包含运行时）</li>
+    <li>想从源码构建？请参阅指南中的<a href="guide.html#building">构建章节</a>。</li>
+  </ul>
+
+  <h2>安装之后</h2>
+  <p>初次使用？<a href="guide.html">用户指南</a>涵盖连接、浏览 256 个预设、编辑效果链、双链路由、
+  Amp &amp; Cab Studio、场景、NAM/IR 加载、AI Preset Studio、调音器、响度工具和 Jam Studio —
+  并包含吉他与贝斯的工作流程。</p>
+</main>
+
+<footer>
+  <p>GP-200 Custom Editor — 独立的社区开发项目，与 Valeton 或 Sunvalley Group 无隶属、赞助或背书关系。
+  以 GPL-3.0-only 发布。<br>
+  <a href="index.html">首页</a> · <a href="guide.html">指南</a> ·
+  <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">源代码</a></p>
+</footer>
+
+<script>
+(function () {
+  var api = "https://api.github.com/repos/smallbutfine/GP200_Custom_Editor/releases/latest";
+  var info = document.getElementById("releaseInfo");
+  var btn = document.getElementById("downloadBtn");
+  var notes = document.getElementById("notesBtn");
+  fetch(api, { headers: { "Accept": "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (rel) {
+      var asset = null;
+      (rel.assets || []).forEach(function (a) {
+        if (!asset && /\.zip$/i.test(a.name)) asset = a;
+      });
+      var url = asset ? asset.browser_download_url : rel.html_url;
+      btn.href = url;
+      btn.textContent = "下载 " + (rel.tag_name || "最新版本") + " (ZIP)";
+      if (rel.html_url) notes.href = rel.html_url;
+      var date = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : "";
+      info.textContent = "最新版本：" + (rel.tag_name || "") + (date ? " · " + date : "") + (asset ? " · " + asset.name : "");
+    })
+    .catch(function () {
+      info.textContent = "显示最新发布页面（实时版本检查不可用）。";
+    });
+})();
+</script>
+</body>
+</html>

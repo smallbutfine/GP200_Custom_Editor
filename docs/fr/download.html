@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télécharger — GP-200 Custom Editor</title>
+<meta name="description" content="Téléchargez la dernière version du GP-200 Custom Editor pour Windows. Le bouton pointe automatiquement vers la dernière release GitHub.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">GP-200 <span class="accent">Custom Editor</span></a>
+    <nav>
+      <a href="index.html">Accueil</a>
+      <a href="guide.html">Guide</a>
+      <a href="download.html" class="active">Télécharger</a>
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">GitHub</a>
+      <span class="lang-switch"><a href="../download.html">EN</a><a href="../de/download.html">DE</a><a href="../es/download.html">ES</a><a href="../pt/download.html">PT</a><a href="../fr/download.html" class="active">FR</a><a href="../zh/download.html">ZH</a><a href="../ru/download.html">RU</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Télécharger</h1>
+    <p class="lead">Le bouton ci-dessous pointe toujours automatiquement vers la <strong>dernière version</strong> —
+    aucun numéro de version à chercher.</p>
+    <p id="releaseInfo" class="muted">Vérification de la dernière version sur GitHub…</p>
+    <p>
+      <a id="downloadBtn" class="btn" href="https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest" target="_blank" rel="noopener">Télécharger la dernière version</a>
+      <a id="notesBtn" class="btn secondary" href="https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest" target="_blank" rel="noopener">Notes de version</a>
+    </p>
+    <p class="muted">Liens directs :
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest" target="_blank" rel="noopener">Dernière version</a> ·
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor/releases" target="_blank" rel="noopener">Toutes les versions</a> ·
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">Code source</a>
+    </p>
+  </section>
+
+  <h2>Installé en moins d'une minute</h2>
+  <ol class="steps">
+    <li>Téléchargez l'asset ZIP (<code>GP200-Community-Editor-win-x64.zip</code>) de la dernière version.</li>
+    <li>Extrayez le <strong>dossier complet</strong> où vous voulez. <code>GP200 Replica.exe</code> a besoin de ses dossiers
+    <code>runtime</code>, <code>Data</code> et <code>Converter</code> à côté de lui — le runtime est inclus, aucune installation .NET séparée requise.</li>
+    <li>Connectez le GP-200 en USB (mode USB du pédalier : MIDI/éditeur), fermez tout autre éditeur/DAW utilisant le GP-200
+    et lancez <code>GP200 Replica.exe</code>.</li>
+    <li>Au premier lancement, choisissez votre profil de firmware (Stock ou Custom/MX42) quand demandé, attendez que l'indicateur
+    de connexion affiche la synchro live et laissez la bibliothèque de 256 presets se charger.</li>
+  </ol>
+
+  <div class="callout warn">
+    <p><strong>Logiciel bêta :</strong> en développement actif — pas encore recommandé pour un usage live critique.
+    Sauvegardez vos presets avant de synchroniser (l'éditeur crée aussi des sauvegardes automatiques avant chaque écriture).
+    Si SmartScreen Windows apparaît, continuez seulement si vous faites confiance à ce dépôt comme source.</p>
+  </div>
+
+  <h2>Configuration requise</h2>
+  <ul>
+    <li>Windows 10/11 x64</li>
+    <li>Valeton GP-200 connecté par câble USB de données</li>
+    <li>ZIP de version : rien d'autre à installer (runtime inclus)</li>
+    <li>Vous préférez compiler depuis les sources ? Voir la <a href="guide.html#building">section build</a> du guide.</li>
+  </ul>
+
+  <h2>Après l'installation</h2>
+  <p>Nouveau ici ? Le <a href="guide.html">guide utilisateur</a> couvre la connexion, la navigation dans les 256 presets,
+  l'édition de chaînes, le routage dual, Amp &amp; Cab Studio, les scènes, le chargement NAM/IR, l'AI Preset Studio,
+  l'accordeur, les outils de loudness et le Jam Studio — avec des workflows pour guitare et basse.</p>
+</main>
+
+<footer>
+  <p>GP-200 Custom Editor — développement communautaire indépendant, sans affiliation, parrainage ni approbation de Valeton ou Sunvalley Group.
+  Publié sous GPL-3.0-only.<br>
+  <a href="index.html">Accueil</a> · <a href="guide.html">Guide</a> ·
+  <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">Code source</a></p>
+</footer>
+
+<script>
+(function () {
+  var api = "https://api.github.com/repos/smallbutfine/GP200_Custom_Editor/releases/latest";
+  var info = document.getElementById("releaseInfo");
+  var btn = document.getElementById("downloadBtn");
+  var notes = document.getElementById("notesBtn");
+  fetch(api, { headers: { "Accept": "application/vnd.github+json" } })
+    .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+    .then(function (rel) {
+      var asset = null;
+      (rel.assets || []).forEach(function (a) {
+        if (!asset && /\.zip$/i.test(a.name)) asset = a;
+      });
+      var url = asset ? asset.browser_download_url : rel.html_url;
+      btn.href = url;
+      btn.textContent = "Télécharger " + (rel.tag_name || "dernière version") + " (ZIP)";
+      if (rel.html_url) notes.href = rel.html_url;
+      var date = rel.published_at ? new Date(rel.published_at).toLocaleDateString(undefined, { year: "numeric", month: "long", day: "numeric" }) : "";
+      info.textContent = "Dernière version : " + (rel.tag_name || "") + (date ? " · " + date : "") + (asset ? " · " + asset.name : "");
+    })
+    .catch(function () {
+      info.textContent = "Affichage de la page de la dernière version (vérification en direct indisponible).";
+    });
+})();
+</script>
+</body>
+</html>

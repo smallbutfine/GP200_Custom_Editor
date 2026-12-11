@@ -56,6 +56,10 @@ pre code { background: none; border: none; padding: 0; }
 .topbar nav { display: flex; gap: 1.25rem; margin-left: auto; flex-wrap: wrap; }
 .topbar nav a { color: var(--muted); font-weight: 600; }
 .topbar nav a:hover, .topbar nav a.active { color: var(--accent); text-decoration: none; }
+.lang-switch { display: inline-flex; gap: 0.35rem; align-items: center; border-left: 1px solid var(--border); padding-left: 1rem; margin-left: 0.25rem; flex-wrap: wrap; }
+.lang-switch a { color: var(--muted); font-weight: 700; font-size: 0.85rem; padding: 0.15rem 0.45rem; border-radius: 999px; border: 1px solid transparent; }
+.lang-switch a:hover { color: var(--accent); text-decoration: none; }
+.lang-switch a.active { color: var(--accent); border-color: var(--accent); }
 .wrap { max-width: 1120px; margin: 0 auto; padding: 2rem 1.25rem 4rem; }
 .hero { text-align: center; padding: 2.5rem 0 1.5rem; }
 .hero h1 { font-size: 2.6rem; margin: 0 0 0.5rem; line-height: 1.15; }

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户指南 — GP-200 Custom Editor</title>
+<meta name="description" content="GP-200 Custom Editor 完整用户指南：连接、浏览与编辑预设、双链路由、Amp & Cab Studio、场景、NAM/SnapTone/IR、AI Preset Studio、调音器、响度、Jam Studio、设置、安全与故障排除 — 适用于吉他和贝斯。">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">GP-200 <span class="accent">Custom Editor</span></a>
+    <nav>
+      <a href="index.html">首页</a>
+      <a href="guide.html" class="active">指南</a>
+      <a href="download.html">下载</a>
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">GitHub</a>
+      <span class="lang-switch"><a href="../guide.html">EN</a><a href="../de/guide.html">DE</a><a href="../es/guide.html">ES</a><a href="../pt/guide.html">PT</a><a href="../fr/guide.html">FR</a><a href="../zh/guide.html" class="active">ZH</a><a href="../ru/guide.html">RU</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>用户指南</h1>
+  <p class="muted">面向使用 Valeton GP-200 与 GP-200 Custom Editor（Windows）的吉他和贝斯演奏者。
+  以下流程以<a href="download.html">下载页面</a>的发布版本为准。</p>
+
+  <div class="toc">
+    <strong>目录</strong>
+    <ol>
+      <li><a href="#getting-started">入门与连接</a></li>
+      <li><a href="#browsing">浏览预设</a></li>
+      <li><a href="#editing">编辑预设</a></li>
+      <li><a href="#dual-chain">双链 A/B 路由</a></li>
+      <li><a href="#amp-cab">Amp &amp; Cab Room Studio</a></li>
+      <li><a href="#scenes">场景与脚踏开关</a></li>
+      <li><a href="#nam-ir">加载 NAM、SnapTone 与 IR</a></li>
+      <li><a href="#ai-studio">AI Preset Studio</a></li>
+      <li><a href="#tuner">调音器</a></li>
+      <li><a href="#loudness">响度测量与自动电平</a></li>
+      <li><a href="#jam-studio">Jam &amp; Stem Studio</a></li>
+      <li><a href="#settings">设置参考</a></li>
+      <li><a href="#safety">安全、备份与限制</a></li>
+      <li><a href="#troubleshooting">故障排除</a></li>
+      <li><a href="#building">从源码构建</a></li>
+    </ol>
+  </div>
+
+  <h2 id="getting-started">1. 入门与连接</h2>
+  <h3>安装</h3>
+  <ol class="steps">
+    <li>从<a href="download.html">下载页面</a>下载发布 ZIP 并解压到任意位置。</li>
+    <li>保持文件夹完整：<code>GP200 Replica.exe</code> 需要其旁边的 <code>runtime</code>、<code>Data</code> 和
+    <code>Converter</code> 文件夹。发布版本包含运行时，无需安装 .NET。</li>
+    <li>用 USB 数据线将 GP-200 连接到电脑。在踏板上确认 USB 模式设为
+    <strong>MIDI/编辑器模式</strong>（而非 USB 音频模式）：音频模式下端口会枚举，但不会响应编辑器协议。</li>
+    <li>关闭官方 Valeton 编辑器以及任何正在使用 GP-200 的 DAW/浏览器。始终一次只运行一个编辑器。</li>
+    <li>启动 <code>GP200 Replica.exe</code>。首次启动时选择固件配置：
+    官方固件选 <strong>Stock</strong>，MX42 社区固件选 <strong>Custom</strong>
+    （设置 → 设备配置；更改后重启）。</li>
+  </ol>
+  <h3>连接</h3>
+  <p>编辑器检测到踏板后会自动连接（左上角连接徽标显示“GP-200 USB · 实时”）。连接后会读取当前预设，
+  并在后台开始加载完整的 256 预设库 — 进度显示在底部状态栏，预设会逐步出现在右侧列表中。
+  如果自动连接未触发，点击连接徽标可手动重新扫描/重连。</p>
+  <div class="callout warn">
+    <p><strong>Beta 说明：</strong>请备份预设（编辑器也会在每次写入前自动备份，
+    你也可以导出整库 ZIP）。在将预设验证到踏板上之前，请勿仅依赖本编辑器进行关键现场演出。</p>
+  </div>
+
+  <h2 id="browsing">2. 浏览预设</h2>
+  <p>右侧面板是你的预设库。顶部可选择来源
+  （<strong>本地文件</strong>或 <strong>GP-200 · 256 个位置</strong>）、库过滤器
+  （全部库或 01–64）、收藏集（全部预设/收藏/你的歌曲列表）和搜索框
+  （匹配预设名称和位置，如 <code>01-A</code>）。</p>
+  <ul>
+    <li><strong>点击 GP-200 列表中的预设</strong> → 踏板切换到该预设，界面同步跟随。
+    如果当前预设还有未保存的修改，会提示你保存、放弃或保持。</li>
+    <li><strong>方向键 ↑/↓</strong> 立即移动高亮；短暂停顿（350 毫秒）后踏板跟随。
+    <strong>Enter</strong> 立即切换。<strong>鼠标滚轮</strong>在列表上滚动时每次前进 4 个预设。</li>
+    <li><strong>Ctrl/Shift + 点击</strong> 多选预设用于导出、收藏和歌单 —
+    多选永远不会切换踏板。</li>
+    <li><strong>← / → 按钮</strong>（以及 Ctrl+←/→）切换到上一个/下一个预设。</li>
+    <li><strong>读取 256 个预设</strong> 按需重新加载完整设备库。</li>
+  </ul>
+  <p>本地 <code>.prst</code> 文件和 ZIP 归档可在“本地文件”视图中离线打开编辑；
+  只有明确保存/导入到某个槽位时才会进入踏板。</p>
+
+  <h2 id="editing">3. 编辑预设</h2>
+  <p>中间的效果链按信号顺序显示 11 个效果块
+  （PRE、WAH、DST、AMP、NR、CAB、EQ、MOD、DLY、RVB、VOL — 顺序是可重排的排列）。</p>
+  <ol class="steps">
+    <li>点击效果块将其选中；其参数会出现在编辑面板中。实时编辑连接时，旋钮和滑杆即时生效。</li>
+    <li>使用每个效果块下方的下拉框更换算法/模型。名称被截断时悬停查看完整名称。</li>
+    <li>用开关启用/旁通效果块。用 ◀ ▶ 按钮移动效果块；在双链模式下拖动效果块。</li>
+    <li><strong>右键点击效果块</strong>可将其变形/互换为其他模块类型，同时保持信号路径连贯。</li>
+    <li><strong>Save</strong> 将预设写入踏板（自动备份并回读验证）。
+    <code>Ctrl+S</code> 保存，<code>Ctrl+Z/Y</code> 撤销/重做，<code>Ctrl+←/→</code> 切换预设。</li>
+  </ol>
+  <p>预设名称、音量、速度、声像和风格在预设摘要和右下角的
+  <strong>EDIT INFO</strong> 面板中编辑（名称/作者/备注/风格）。Expression（EXP）、
+  Quick Access 旋钮和 CTRL 分配在各自专用面板中编辑。</p>
+  <div class="callout">
+    <p><strong>吉他小贴士：</strong>按演奏顺序搭建效果链 — 过载在放大器之前，调制在放大器/箱体之后，
+    延迟/混响放最后 — 然后用场景（见下文）为同一预设做清音/微失真/失真/独奏变化，而不是复制预设。</p>
+    <p><strong>贝斯小贴士：</strong>目录包含专用贝斯前级和箱体。现代并行贝斯音色可参考下文双链工作流程。</p>
+  </div>
+
+  <h2 id="dual-chain">4. 双链 A/B 路由（Custom/MX42）</h2>
+  <p>使用 Custom 固件时，你可以将信号拆分为并行分支：
+  <strong>IN → A 分支 / B 分支 → OUT</strong>，每个分支有独立的效果块。</p>
+  <ol class="steps">
+    <li>在效果链工具栏启用<strong>双链并行路由 A/B</strong>。效果链会拆分为 IN、A、B 和 OUT 区域。</li>
+    <li>在区域之间拖动效果块，或使用 <strong>Auto A/B</strong> 自动均衡分配。</li>
+    <li>设置 <strong>BLEND</strong>（两分支间 0–100% 混合）、<strong>ALIGN</strong>（分支间子采样延迟补偿，
+    ±32 帧）和 <strong>PHASE B invert</strong>（B 分支 180° 极性反转，消除相位抵消）。</li>
+    <li>调整信号分叉的<strong>分割点</strong>。</li>
+    <li>按 <strong>Sync Chain to GP-200</strong> 将完整路由块写入踏板。</li>
+  </ol>
+  <div class="callout">
+    <p><strong>贝斯工作流程 — 并行干净/失真：</strong>将干净前级/DI 路径放在 A 分支，带失真的放大器 + 箱体放在 B 分支，
+    按需混合，并用 ALIGN/PHASE B 保持低频紧致。既保留基频重量又增加咆哮感 —
+    这是经典的录音室贝斯技巧。</p>
+    <p><strong>吉他工作流程：</strong>将干节奏分支与带效果的独奏分支分离（延迟/混响仅在 B 分支），
+    混合获得宽度而不冲淡干声攻击感。</p>
+  </div>
+
+  <h2 id="amp-cab">5. Amp &amp; Cab Room Studio</h2>
+  <p>从工具栏打开 <strong>Amp &amp; Cab Room</strong>，进入专用放大器/箱体工作区：</p>
+  <ul>
+    <li>交互式放大器头：Gain、Bass、Middle、Treble、Presence 和 Master（高速防抖旋钮）。</li>
+    <li>集成噪声门，阈值（dB）和衰减（Decay）可调。</li>
+    <li>5 段图形参数 EQ（80 Hz、400 Hz、1.6 kHz、4 kHz、8 kHz，±12 dB）。</li>
+    <li>箱体与麦克风模拟：四种经典麦克风、低切（20–200 Hz）、高切
+    （3–16 kHz）、麦克风距离和双麦平衡。</li>
+  </ul>
+  <p>修改应用于当前加载的预设。贝斯建议：从干净的贝斯前级开始，低切只切基频以下，
+  用麦克风距离驯服指弹噪声。</p>
+
+  <h2 id="scenes">6. 场景与脚踏开关</h2>
+  <p>每个预设可包含 <strong>4 个场景（A/B/C/D）</strong> — 同一预设内主歌/副歌/独奏段落或清音/微失真/失真/独奏音色的快照。</p>
+  <ul>
+    <li>使用场景工具栏调用、捕获和存储场景。<em>Recall</em>（调用场景）、
+    <em>capture</em>（捕获踏板当前状态）、<em>store</em>（写入踏板）和 <em>BASE</em>
+    （底层预设）是不同操作 — 捕获会将场景库标记为已修改，直到存储。</li>
+    <li>脚踏模式：<strong>Patch</strong>（每开关一个预设）、<strong>Stomp</strong>（每预设 CTRL 分配）、
+    <strong>User</strong>（模板映射）。在脚踏设置中配置；CTRL 矩阵（8×11）将效果块/参数分配给开关。</li>
+    <li>Custom 固件激活时，场景切换可一键同步到踏板。</li>
+  </ul>
+
+  <h2 id="nam-ir">7. 加载 NAM、SnapTone 与 IR</h2>
+  <h3>Neural Amp Modeler（NAM）</h3>
+  <ul>
+    <li>踏板上最多可存储 <strong>32 个 NAM 模型</strong>（Custom 固件）。每预设最多一个被选中的 NAM 块 —
+    包括被旁通的块；已存储但未选中的模型不计数。</li>
+    <li>通过 <strong>Load NAM</strong> 加载到空闲/未选中的目标。编辑器会在写入前验证目标并先备份。</li>
+    <li><strong>NamToClo 桥接：</strong>将 NAM 模型转换为字节精确的 SnapTone <code>.clo</code> 文件
+    （VTSI 格式，8840 字节，CRC 校验），用于十个 SnapTone 槽位（五个 AMP、五个 DIST）。</li>
+  </ul>
+  <h3>脉冲响应（IR）</h3>
+  <ul>
+    <li>通过 <strong>Load IR</strong> 加载 <code>.wav</code> IR（44.1 kHz / 48 kHz）；内置重采样器会为踏板转换采样率。
+    在 IR 窗口中浏览本地 IR 库。</li>
+    <li>贝斯建议：保留一个干净的 DI 友好型 IR 作为备用，并在响度匹配后与原厂箱体 A/B 对比（见第 10 节）。</li>
+  </ul>
+  <div class="callout warn">
+    <p><strong>防变砖：</strong>每个 <code>.clo</code> 在上传前都会严格校验（恰好 8840 字节、
+    <code>VTSI</code> 头、CRC16、有限系数、零填充）。无效文件会被拒绝，绝不会静默截断。</p>
+  </div>
+
+  <h2 id="ai-studio">8. AI Preset Studio</h2>
+  <p>用文本描述生成完整预设 — 或完整的 4 场景库 — 由你选择的真实 AI 模型完成。
+  没有本地合成回退：方案由所选提供商分析踏板的官方参数/算法映射生成。</p>
+  <table>
+    <tr><th>提供商</th><th>设置</th></tr>
+    <tr><td>Google Gemini</td><td>Google AI Studio 的 API 密钥，或环境变量 <code>GEMINI_API_KEY</code>。默认模型：<code>gemini-3.1-flash-lite</code>（在应用内验证以列出可用模型）。</td></tr>
+    <tr><td>Anthropic Claude</td><td>Anthropic Console 的 API 密钥，或 <code>ANTHROPIC_API_KEY</code>。</td></tr>
+    <tr><td>OpenRouter</td><td>OpenRouter 的 API 密钥，或 <code>OPENROUTER_API_KEY</code>。</td></tr>
+    <tr><td>本地 AI（Ollama / LM Studio）</td><td>在本机运行 Ollama（端口 11434）或 LM Studio（端口 1234）并选择本地模型。无需云端密钥；生成在本机网络内完成。</td></tr>
+  </table>
+  <ol class="steps">
+    <li>打开 <strong>AI presets</strong>，选择提供商，粘贴其 API 密钥（若选择记住，会用 Windows DPAPI 按当前用户本地加密存储）或设置环境变量，然后验证以加载模型列表。</li>
+    <li>描述声音：艺人/歌曲参考、吉他或贝斯、拾音器、期望的放大器/箱体、效果和音乐段落（Clean/Crunch/Dist/Lead）。</li>
+    <li>选择效果链拓扑（单链或双链 A/B）和演出目标：Patch、Stomp、User 或 Scenes。</li>
+    <li>生成。在列表中查看方案；用自然语言迭代优化（“低频更有肉感”“附点八分延迟”“转换为双链 A/B”）。</li>
+    <li>将方案注入测试槽位（默认 <code>58-D</code>）— 会先自动备份原预设到磁盘 — 或保存为本地预设/场景库（<code>.gpscene</code>）。</li>
+  </ol>
+  <p>可选的网络搜索可让方案基于真实艺人设备。参考音频分析默认在本地进行；
+  将音频上传到提供商需要单独选择加入并确认，仅限不超过 8 MiB 的受支持音频文件，
+  视频容器永不上传。遇到 HTTP 429 配额错误时，请等待 20–30 秒或改用默认的 flash-lite 模型。</p>
+
+  <h2 id="tuner">9. 调音器</h2>
+  <p>打开<strong>桌面调音器</strong>，使用频闪调音器，信号来自你选择的 Windows 音频输入
+  （声卡接口、GP-200 的 USB 音频或回环）。它以大字显示音名、精确频率（Hz）和输入电平表。
+  无信号时显示“无信号 · 弹一个音”，而不是乱猜。调音在电脑本地估算 —
+  不读取踏板内置调音器，也不向任何地方发送音频。贝斯用法：选择带有贝斯 DI/接口信号的输入，按平常方式弹空弦或泛音。</p>
+
+  <h2 id="loudness">10. 响度测量与自动电平</h2>
+  <p>打开<strong>响度表</strong>，通过所选输入以 BS.1770 K 加权测量瞬时和门控集成 LUFS，以及峰值/RMS。
+  读数取决于输入路径和增益 — 请始终通过相同输入、相同增益比较预设。</p>
+  <ul>
+    <li><strong>自动电平：</strong>一键计算与 −14 LUFS（流媒体）或 −16 LUFS 的 dB 差值，
+    并据此调整当前预设的输出电量。</li>
+    <li><strong>批量匹配</strong>可测量多个预设并写入匹配的音量调整。
+    它会临时使用一个工作槽位、要求明确确认、创建备份，并在可能时恢复原槽位。</li>
+  </ul>
+
+  <h2 id="jam-studio">11. Jam &amp; Stem Studio</h2>
+  <p>一个用于练习和创作的多轨工作区：</p>
+  <ol class="steps">
+    <li>打开 <strong>GP-200 Stem &amp; Jam Studio</strong>。首次使用时，在应用内安装 StemKit
+    （从其上游 GitHub 发布下载到你的本地应用数据文件夹）。</li>
+    <li>加载一首歌曲（本地音频文件，或 YouTube/网络链接 — 音频通过内置的 yt-dlp 配置获取），
+    并将其分离为 6 条音轨：吉他、人声、钢琴、鼓、贝斯、其他。</li>
+    <li>静音/独奏音轨、循环片段、录制你的 GP-200 演奏，并在时间轴上放置触发点，
+    随歌曲播放切换踏板上的预设/场景。</li>
+  </ol>
+  <p>音轨分离和下载均使用上述外部工具在本地运行；处理商业录音时请尊重版权。</p>
+
+  <h2 id="settings">12. 设置参考</h2>
+  <p>设置分为<strong>编辑器</strong>偏好和<strong>踏板</strong>设置：</p>
+  <table>
+    <tr><th>区域</th><th>内容</th></tr>
+    <tr><td>编辑器 · 通用</td><td>语言（English/Español/Português — 重启后在所有界面生效）、界面缩放 75–150%（5% 步进，新安装默认 75%）、固件配置 Stock/Custom。</td></tr>
+    <tr><td>编辑器 · 数据与备份</td><td>备份位置、本地库（IR/NAM/SnapTone）、文档路径。</td></tr>
+    <tr><td>编辑器 · 工具</td><td>AI 提供商密钥（DPAPI 加密）、音频/MIDI 引擎与端口选择、本地诊断。</td></tr>
+    <tr><td>踏板 · 通用 / 脚踏 / EXP / EQ / MIDI / 节奏</td><td>打开时从已连接踏板读取；更改通过现有设备协议应用。仅打开设置不会写入硬件。</td></tr>
+  </table>
+  <p>缩放同样适用于弹出窗口/对话框，可用 <code>Ctrl</code> + 鼠标滚轮调整。
+  缩放百分比显示在设置中。</p>
+
+  <h2 id="safety">13. 安全、备份与限制</h2>
+  <ul>
+    <li><strong>备份优先：</strong>持久写入前，编辑器会备份受影响的预设
+    （路径见状态栏）。请保留这些文件夹。</li>
+    <li><strong>不刷固件：</strong>固件更新和恢复出厂设置被刻意排除在本应用之外。</li>
+    <li><strong>写入验证：</strong>协议允许时通过回读验证；多槽位操作不是原子的 —
+    如果失败，请先检查备份和踏板实际状态再重试。切勿盲目重复写入。</li>
+    <li><strong>一次只运行一个编辑器：</strong>连接前请关闭官方 Valeton 编辑器和其他使用 GP-200 的应用。</li>
+    <li><strong>已知限制：</strong>Custom 功能需要协商的 MX42 USB 能力（掩码不能证明固件身份）；
+    每预设最多一个被选中的 NAM 块（存储 32 个）；未知效果代码会在预设中保留，
+    但不显示编辑控件；ZIP 导入仅接受经过验证的 <code>.prst</code> 文件；协议不提供实测 DSP 负载百分比
+    （编辑器的 DSP 检查是非变更的准入测试，永不保存）。</li>
+  </ul>
+
+  <h2 id="troubleshooting">14. 故障排除</h2>
+  <h3>踏板无法连接 / 不停重试</h3>
+  <ul>
+    <li>将踏板 USB 模式设为 <strong>MIDI/编辑器模式</strong>（USB 音频模式会枚举端口但不响应编辑器协议）。</li>
+    <li>使用数据线直连电脑 USB 端口（不要用无源集线器）；确认踏板已开机并显示正常启动画面。</li>
+    <li>关闭官方 Valeton 编辑器、DAW 和使用 GP-200 的浏览器标签页。始终一次只运行一个编辑器。</li>
+    <li>点击连接徽标（左上角）手动重新扫描/重连。多次失败后应用会停止自动重试并显示诊断对话框 — 按其清单排查、修复原因后再点“连接”重试。</li>
+    <li>在终端运行 <code>GP200 Replica.exe --self-test</code>：MIDI 枚举行会显示 Windows 实际看到的 GP-200 端口。与踏板当前 USB 模式对照。</li>
+  </ul>
+  <h3>预设列表为空</h3>
+  <ul>
+    <li>将右侧面板来源设为 <strong>GP-200 · 256 个位置</strong>（本地视图只显示已打开的文件）。</li>
+    <li>等待后台加载完成（状态栏进度），或点击 <strong>读取 256 个预设</strong>。</li>
+    <li>清空搜索框，并将库/收藏过滤器设为全部。</li>
+  </ul>
+  <h3>下拉框文字被截断</h3>
+  <p>效果块选择器会用省略号截断长名称 — 悬停选择器查看完整名称。
+  下拉列表本身显示完整名称。</p>
+  <h3>语言仍显示西班牙语</h3>
+  <p>语言更改在重启编辑器后生效。少数长尾字符串（主要在 Jam Studio 中）仍在本地化中 —
+  核心编辑器、预设库和对话框会跟随所选语言。</p>
+  <h3>应用提示下载 .NET</h3>
+  <p>请使用<a href="download.html">下载页面</a>的发布 ZIP 并保持文件夹完整
+  （包含运行时）。如果你启动的是裸构建输出，请改用发布文件夹，
+  或安装仓库 <code>global.json</code> 中固定的 .NET 运行时版本。</p>
+
+  <h2 id="building">15. 从源码构建</h2>
+  <p>开发者请安装 <code>global.json</code> 中固定的 .NET SDK（Windows x64，含 Windows Desktop 目标包），
+  然后在仓库根目录运行：</p>
+  <pre><code>dotnet build Editor\Gp200.Replica.csproj -c Release
+dotnet run --project Editor -c Release
+Editor\bin\Release\net9.0-windows\"GP200 Replica.exe" --self-test</code></pre>
+  <p>自检工具（25+ 项检查：目录、MIDI 选择、预设拓扑、CLO 校验、DSP/响度、
+  AI 策略、UI 模板）无需硬件即可运行；实时 AI/硬件测试需要显式环境变量选择加入
+  （<code>GP200_RUN_LIVE_AI_TEST=1</code>、<code>GP200_RUN_LIVE_HARDWARE_TEST=1</code>）。发布脚本
+  （<code>scripts\build-app.ps1</code>）生成带私有运行时的可分发应用文件夹；
+  可选的原生 NAM 转换器/IR 重采样器通过 <code>scripts\build-native.ps1</code>（CMake + MSVC）重建。</p>
+  <p>架构、构建和已知限制详见仓库中的 <code>docs/ARCHITECTURE.md</code>、<code>docs/BUILD.md</code> 和 <code>docs/LIMITATIONS.md</code>。</p>
+</main>
+
+<footer>
+  <p>GP-200 Custom Editor — 独立的社区开发项目，与 Valeton 或 Sunvalley Group 无隶属、赞助或背书关系。
+  以 GPL-3.0-only 发布。<br>
+  <a href="index.html">首页</a> · <a href="download.html">下载</a> ·
+  <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">源代码</a></p>
+</footer>
+</body>
+</html>

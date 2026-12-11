@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guide utilisateur — GP-200 Custom Editor</title>
+<meta name="description" content="Guide utilisateur complet du GP-200 Custom Editor : connexion, navigation et édition de presets, routage Dual Chain, Amp & Cab Studio, scènes, NAM/SnapTone/IR, AI Preset Studio, accordeur, loudness, Jam Studio, paramètres, sécurité et dépannage — pour guitare et basse.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">GP-200 <span class="accent">Custom Editor</span></a>
+    <nav>
+      <a href="index.html">Accueil</a>
+      <a href="guide.html" class="active">Guide</a>
+      <a href="download.html">Télécharger</a>
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">GitHub</a>
+      <span class="lang-switch"><a href="../guide.html">EN</a><a href="../de/guide.html">DE</a><a href="../es/guide.html">ES</a><a href="../pt/guide.html">PT</a><a href="../fr/guide.html" class="active">FR</a><a href="../zh/guide.html">ZH</a><a href="../ru/guide.html">RU</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1>Guide utilisateur</h1>
+  <p class="muted">Pour les guitaristes et bassistes utilisant le Valeton GP-200 avec le GP-200 Custom Editor
+  (Windows). Les workflows supposent le build de la <a href="download.html">page de téléchargement</a>.</p>
+
+  <div class="toc">
+    <strong>Sommaire</strong>
+    <ol>
+      <li><a href="#getting-started">Premiers pas et connexion</a></li>
+      <li><a href="#browsing">Parcourir les presets</a></li>
+      <li><a href="#editing">Éditer un preset</a></li>
+      <li><a href="#dual-chain">Routage Dual Chain A/B</a></li>
+      <li><a href="#amp-cab">Amp &amp; Cab Room Studio</a></li>
+      <li><a href="#scenes">Scènes et footswitches</a></li>
+      <li><a href="#nam-ir">Chargement NAM, SnapTone et IR</a></li>
+      <li><a href="#ai-studio">AI Preset Studio</a></li>
+      <li><a href="#tuner">Accordeur</a></li>
+      <li><a href="#loudness">Mesure de loudness et auto-nivellement</a></li>
+      <li><a href="#jam-studio">Jam &amp; Stem Studio</a></li>
+      <li><a href="#settings">Référence des paramètres</a></li>
+      <li><a href="#safety">Sécurité, sauvegardes et limites</a></li>
+      <li><a href="#troubleshooting">Dépannage</a></li>
+      <li><a href="#building">Compiler depuis les sources</a></li>
+    </ol>
+  </div>
+
+  <h2 id="getting-started">1. Premiers pas et connexion</h2>
+  <h3>Installation</h3>
+  <ol class="steps">
+    <li>Téléchargez le ZIP de la version depuis la <a href="download.html">page de téléchargement</a> et extrayez-le où vous voulez.</li>
+    <li>Gardez le dossier complet ensemble : <code>GP200 Replica.exe</code> a besoin de ses dossiers <code>runtime</code>, <code>Data</code> et
+    <code>Converter</code> à côté de lui. Le build de version inclut le runtime ; aucune installation .NET requise.</li>
+    <li>Connectez le GP-200 au PC avec un câble USB de données. Sur le pédalier, assurez-vous que le mode USB est sur
+    <strong>MIDI/éditeur</strong> (pas le mode audio USB) : en mode audio, les ports s'énumèrent mais ne répondent pas au protocole de l'éditeur.</li>
+    <li>Fermez l'éditeur officiel Valeton et tout DAW/navigateur utilisant le GP-200. N'exécutez toujours qu'un seul éditeur à la fois.</li>
+    <li>Lancez <code>GP200 Replica.exe</code>. Au premier lancement, choisissez votre profil de firmware :
+    <strong>Stock</strong> pour le firmware officiel, <strong>Custom</strong> pour le firmware communautaire MX42
+    (Paramètres → Profil d'appareil ; redémarrez après changement).</li>
+  </ol>
+  <h3>Connexion</h3>
+  <p>L'éditeur se connecte automatiquement dès qu'il détecte le pédalier (le badge de connexion en haut à gauche affiche
+  « GP-200 USB · live »). À la connexion, il lit le preset actif et commence à charger en arrière-plan la bibliothèque complète
+  de 256 presets — la progression apparaît dans la barre de statut en bas, et les presets apparaissent progressivement dans la liste de droite.
+  Si la connexion automatique ne se déclenche pas, cliquez le badge de connexion pour rescanner/reconnecter manuellement.</p>
+  <div class="callout warn">
+    <p><strong>Note bêta :</strong> sauvegardez vos presets (l'éditeur crée des sauvegardes automatiques avant chaque écriture,
+    et vous pouvez exporter un ZIP complet de la banque). Ne comptez pas uniquement sur cet éditeur pour des concerts critiques
+    tant que vous n'avez pas vérifié vos presets sur le pédalier.</p>
+  </div>
+
+  <h2 id="browsing">2. Parcourir les presets</h2>
+  <p>Le panneau de droite est votre bibliothèque de presets. En haut, vous choisissez la source
+  (<strong>Fichiers locaux</strong> ou <strong>GP-200 · 256 positions</strong>), un filtre de banque
+  (Toutes les banques ou 01–64), des collections (Tous les presets / Favoris / vos setlists) et une recherche
+  (correspond aux noms de presets et aux positions comme <code>01-A</code>).</p>
+  <ul>
+    <li><strong>Cliquez un preset</strong> dans la liste GP-200 → le pédalier y bascule et l'interface suit.
+    Si le preset actuel a des modifications non enregistrées, on vous demande : enregistrer, abandonner ou rester.</li>
+    <li><strong>Flèches ↑/↓</strong> déplacent la surbrillance instantanément ; le pédalier suit après une courte pause (350 ms).
+    <strong>Entrée</strong> bascule immédiatement. <strong>Molette</strong> sur la liste avance de 4 presets par cran.</li>
+    <li><strong>Ctrl/Maj + clic</strong> sélectionne plusieurs presets pour export, favoris et setlists —
+    la multi-sélection ne bascule jamais le pédalier.</li>
+    <li><strong>Boutons ← / →</strong> (et Ctrl+←/→) passent au preset précédent/suivant.</li>
+    <li><strong>Lire les 256 presets</strong> recharge la bibliothèque complète de l'appareil à la demande.</li>
+  </ul>
+  <p>Les fichiers <code>.prst</code> locaux et les archives ZIP peuvent être ouverts dans la vue Fichiers locaux pour une édition hors ligne ;
+  ils n'atteignent le pédalier que lorsque vous les enregistrez/importez explicitement dans un slot.</p>
+
+  <h2 id="editing">3. Éditer un preset</h2>
+  <p>La chaîne au centre montre les 11 blocs d'effets dans l'ordre du signal
+  (PRE, WAH, DST, AMP, NR, CAB, EQ, MOD, DLY, RVB, VOL — l'ordre est une permutation que vous pouvez réorganiser).</p>
+  <ol class="steps">
+    <li>Cliquez un bloc pour le sélectionner ; ses paramètres apparaissent dans le panneau d'édition. Les knobs et sliders éditent en direct quand l'édition live est connectée.</li>
+    <li>Utilisez le menu déroulant sous chaque bloc pour changer son algorithme/modèle. Survolez pour le nom complet quand un nom est tronqué.</li>
+    <li>Basculez un bloc avec son interrupteur. Utilisez les boutons ◀ ▶ pour déplacer un bloc ; glissez les blocs en mode dual-chain.</li>
+    <li><strong>Clic droit sur un bloc</strong> pour le muter/échanger avec un autre type de module en gardant un chemin de signal cohérent.</li>
+    <li><strong>Save</strong> écrit le preset dans le pédalier (avec sauvegarde automatique et vérification par relecture).
+    <code>Ctrl+S</code> enregistre, <code>Ctrl+Z/Y</code> annuler/rétablir, <code>Ctrl+←/→</code> navigue entre presets.</li>
+  </ol>
+  <p>Nom, volume, tempo, pan et style du preset s'éditent dans le résumé du preset et le panneau
+  <strong>EDIT INFO</strong> en bas à droite (nom/auteur/notes/style). Expression (EXP),
+  knobs Quick Access et assignations CTRL s'éditent depuis leurs panneaux dédiés.</p>
+  <div class="callout">
+    <p><strong>Astuce guitare :</strong> construisez la chaîne dans l'ordre de jeu — drive avant l'ampli, modulation après ampli/cabine,
+    delay/reverb en dernier — puis utilisez les scènes (ci-dessous) pour des variations clean/crunch/lead du même preset au lieu de dupliquer des presets.</p>
+    <p><strong>Astuce basse :</strong> les catalogues incluent des préamplis et cabines dédiés à la basse. Pour un rig de basse parallèle moderne, voir le workflow dual-chain ci-après.</p>
+  </div>
+
+  <h2 id="dual-chain">4. Routage Dual Chain A/B (Custom/MX42)</h2>
+  <p>Avec le firmware Custom, vous pouvez diviser le signal en branches parallèles :
+  <strong>IN → Branche A / Branche B → OUT</strong>, avec des blocs indépendants par branche.</p>
+  <ol class="steps">
+    <li>Activez le <strong>Routage Dual Parallèle A/B</strong> dans la barre de la chaîne. La chaîne se divise en zones IN, A, B et OUT.</li>
+    <li>Glissez les blocs entre les zones, ou utilisez <strong>Auto A/B</strong> pour une distribution équilibrée.</li>
+    <li>Réglez <strong>BLEND</strong> (mix 0–100 % entre branches), <strong>ALIGN</strong> (compensation de retard en sous-échantillons
+    entre branches, ±32 frames) et <strong>PHASE B invert</strong> (inversion de polarité 180° contre les annulations de phase).</li>
+    <li>Ajustez le <strong>point de division</strong> où le signal se bifurque.</li>
+    <li>Appuyez sur <strong>Sync Chain to GP-200</strong> pour écrire le bloc de routage complet dans le pédalier.</li>
+  </ol>
+  <div class="callout">
+    <p><strong>Workflow basse — clean/drive en parallèle :</strong> chemin clean préamp/DI en Branche A et ampli drive + cabine en Branche B,
+    blend à votre goût, ALIGN/PHASE B pour garder des graves serrés. Préserve le poids de la fondamentale tout en ajoutant du growl —
+    une technique de studio classique pour la basse.</p>
+    <p><strong>Workflow guitare :</strong> séparez une branche rythmique sèche d'une branche lead avec effets (delay/reverb seulement en B),
+    mélangez pour de la largeur sans laver l'attaque sèche.</p>
+  </div>
+
+  <h2 id="amp-cab">5. Amp &amp; Cab Room Studio</h2>
+  <p>Ouvrez <strong>Amp &amp; Cab Room</strong> depuis la barre d'outils pour un espace dédié ampli/cabine :</p>
+  <ul>
+    <li>Tête d'ampli interactive avec Gain, Bass, Middle, Treble, Presence et Master (knobs rapides avec debounce).</li>
+    <li>Noise gate intégré avec seuil (dB) et decay.</li>
+    <li>EQ paramétrique graphique 5 bandes (80 Hz, 400 Hz, 1,6 kHz, 4 kHz, 8 kHz, ±12 dB).</li>
+    <li>Simulation de cabine et microphone : quatre micros classiques, coupe-graves (20–200 Hz), coupe-aigus
+    (3–16 kHz), distance de micro et balance double micro.</li>
+  </ul>
+  <p>Les changements s'appliquent au preset chargé. Pour la basse : partez d'un préamp basse clean, coupe-graves seulement sous votre fondamentale,
+  et utilisez la distance de micro pour apprivoiser le bruit des doigts.</p>
+
+  <h2 id="scenes">6. Scènes et footswitches</h2>
+  <p>Chaque preset peut porter <strong>4 scènes (A/B/C/D)</strong> — des snapshots pour les sections de morceau (couplet/refrain/solo)
+  ou des sons clean/crunch/dist/lead dans un même preset.</p>
+  <ul>
+    <li>Utilisez la barre de scènes pour rappeler, capturer et stocker des scènes. <em>Recall</em> (charger une scène),
+    <em>capture</em> (saisir l'état actuel du pédalier), <em>store</em> (écrire dans le pédalier) et <em>BASE</em>
+    (le preset sous-jacent) sont des opérations distinctes — la capture marque la banque de scènes comme dirty jusqu'à stockage.</li>
+    <li>Modes footswitch : <strong>Patch</strong> (preset par switch), <strong>Stomp</strong> (assignations CTRL par preset),
+    <strong>User</strong> (mapping par template). Configurez-les dans les paramètres footswitch ; la matrice CTRL (8×11) assigne blocs/paramètres aux switches.</li>
+    <li>Les changements de scène peuvent être synchronisés vers le pédalier en une action quand le firmware Custom est actif.</li>
+  </ul>
+
+  <h2 id="nam-ir">7. Chargement NAM, SnapTone et IR</h2>
+  <h3>Neural Amp Modeler (NAM)</h3>
+  <ul>
+    <li>Jusqu'à <strong>32 modèles NAM</strong> peuvent être stockés sur le pédalier (firmware Custom). Un bloc NAM sélectionné par preset maximum —
+    y compris les blocs bypassés ; les modèles stockés mais non sélectionnés ne comptent pas.</li>
+    <li>Chargez un NAM via <strong>Load NAM</strong> vers une destination libre/non sélectionnée. L'éditeur valide la destination avant écriture et sauvegarde d'abord.</li>
+    <li><strong>Pont NamToClo :</strong> convertit les modèles NAM en fichiers SnapTone <code>.clo</code>
+    (format VTSI exact de 8840 octets avec CRC) pour les dix slots SnapTone (cinq AMP, cinq DIST).</li>
+  </ul>
+  <h3>Réponses impulsionnelles (IR)</h3>
+  <ul>
+    <li>Chargez des IR <code>.wav</code> (44,1 kHz / 48 kHz) via <strong>Load IR</strong> ; le rééchantillonneur intégré convertit la fréquence pour le pédalier.
+    Parcourez votre bibliothèque locale d'IR depuis la fenêtre IR.</li>
+    <li>Pour la basse : gardez une IR clean type DI en réserve et comparez-la aux cabines stock à loudness égalée (voir §10).</li>
+  </ul>
+  <div class="callout warn">
+    <p><strong>Anti-brick :</strong> chaque <code>.clo</code> est strictement validé (exactement 8840 octets,
+    en-tête <code>VTSI</code>, CRC16, coefficients finis, padding à zéro) avant upload. Les fichiers invalides sont rejetés, jamais tronqués silencieusement.</p>
+  </div>
+
+  <h2 id="ai-studio">8. AI Preset Studio</h2>
+  <p>Générez des presets complets — ou des banques complètes de 4 scènes — depuis une description textuelle, avec un vrai modèle d'IA de votre choix.
+  Il n'y a pas de fallback synthétique local : les propositions viennent du fournisseur sélectionné analysant la carte de paramètres/algorithmes du pédalier.</p>
+  <table>
+    <tr><th>Fournisseur</th><th>Configuration</th></tr>
+    <tr><td>Google Gemini</td><td>Clé API Google AI Studio, ou variable d'environnement <code>GEMINI_API_KEY</code>. Modèle par défaut : <code>gemini-3.1-flash-lite</code> (validez dans l'app pour lister les modèles disponibles).</td></tr>
+    <tr><td>Anthropic Claude</td><td>Clé API Anthropic Console, ou <code>ANTHROPIC_API_KEY</code>.</td></tr>
+    <tr><td>OpenRouter</td><td>Clé API OpenRouter, ou <code>OPENROUTER_API_KEY</code>.</td></tr>
+    <tr><td>IA Locale (Ollama / LM Studio)</td><td>Exécutez Ollama (port 11434) ou LM Studio (port 1234) sur votre machine et choisissez un modèle local. Aucune clé cloud requise ; la génération reste sur votre réseau.</td></tr>
+  </table>
+  <ol class="steps">
+    <li>Ouvrez <strong>AI presets</strong>, choisissez un fournisseur, collez sa clé API (stockée localement chiffrée DPAPI Windows pour votre compte si vous choisissez de la mémoriser) ou définissez la variable d'environnement, puis validez pour charger la liste des modèles.</li>
+    <li>Décrivez le son : références d'artiste/morceau, guitare ou basse, micros, souhaits d'ampli/cabine, effets et sections musicales (Clean/Crunch/Dist/Lead).</li>
+    <li>Choisissez la topologie de chaîne (simple ou Dual Chain A/B) et la cible de performance : Patch, Stomp, User ou Scenes.</li>
+    <li>Générez. Revoyez les propositions dans la liste ; affinez en langage naturel (« plus de corps dans les graves », « delay croche pointée », « convertir en Dual Chain A/B »).</li>
+    <li>Injectez une proposition dans le slot de test (par défaut <code>58-D</code>) — le preset précédent est d'abord sauvegardé sur disque — ou enregistrez-la comme preset local / banque de scènes (<code>.gpscene</code>).</li>
+  </ol>
+  <p>La recherche web optionnelle peut ancrer les propositions dans de vrais rigs d'artistes. L'analyse audio d'une piste de référence est locale par défaut ;
+  l'envoi d'audio à un fournisseur requiert un opt-in séparé et une confirmation, est limité aux fichiers audio pris en charge jusqu'à 8 MiB,
+  et les conteneurs vidéo ne sont jamais envoyés. En cas d'erreurs de quota HTTP 429, attendez 20–30 secondes ou passez au modèle flash-lite par défaut.</p>
+
+  <h2 id="tuner">9. Accordeur</h2>
+  <p>Ouvrez <strong>Accordeur de bureau</strong> pour un accordeur stroboscopique alimenté par votre entrée audio Windows sélectionnée
+  (interface, audio USB du GP-200 ou loopback). Il affiche la note en grand, la fréquence exacte en Hz et un vu-mètre d'entrée.
+  Sans signal, il affiche « Aucun signal · jouez une note » au lieu de deviner. L'accord est estimé localement sur le PC —
+  il ne lit pas l'accordeur interne du pédalier et n'envoie aucun audio nulle part. Pour la basse : sélectionnez l'entrée avec votre signal DI/interface de basse et jouez les cordes à vide ou les harmoniques comme d'habitude.</p>
+
+  <h2 id="loudness">10. Mesure de loudness et auto-nivellement</h2>
+  <p>Ouvrez <strong>Loudness meter</strong> pour mesurer votre jeu via une entrée sélectionnée en LUFS BS.1770
+  pondérés K momentané et intégré avec gating, plus pic/RMS. Les lectures dépendent de la route d'entrée et du gain —
+  comparez toujours les presets via la même entrée au même gain.</p>
+  <ul>
+    <li><strong>Auto-nivellement :</strong> un clic calcule l'écart en dB vers −14 LUFS (streaming) ou −16 LUFS
+    et ajuste en conséquence le niveau de sortie du preset actif.</li>
+    <li><strong>Matching par lot</strong> peut mesurer plusieurs presets et écrire des ajustements de volume correspondants.
+    Il utilise temporairement un slot de travail, demande une confirmation explicite, crée des sauvegardes et restaure le slot d'origine quand c'est possible.</li>
+  </ul>
+
+  <h2 id="jam-studio">11. Jam &amp; Stem Studio</h2>
+  <p>Un espace multipiste pour pratiquer et composer :</p>
+  <ol class="steps">
+    <li>Ouvrez <strong>GP-200 Stem &amp; Jam Studio</strong>. À la première utilisation, installez StemKit depuis l'app
+    (téléchargé depuis sa release GitHub amont dans votre dossier de données d'application local).</li>
+    <li>Chargez un morceau (fichier audio local, ou lien YouTube/web — l'audio est récupéré avec le provisionnement yt-dlp intégré)
+    et séparez-le en 6 stems : guitare, chant, piano, batterie, basse, autres.</li>
+    <li>Mutez/soloez les stems, bouclez des sections, enregistrez votre performance GP-200 et placez des déclencheurs sur la timeline
+    qui changent presets/scènes sur le pédalier au fil du morceau.</li>
+  </ol>
+  <p>La séparation de stems et les téléchargements tournent localement avec les outils externes ci-dessus ; respectez les droits d'auteur avec des enregistrements commerciaux.</p>
+
+  <h2 id="settings">12. Référence des paramètres</h2>
+  <p>Les paramètres se divisent en préférences de l'<strong>Éditeur</strong> et réglages du <strong>Pédalier</strong> :</p>
+  <table>
+    <tr><th>Zone</th><th>Contenu</th></tr>
+    <tr><td>Éditeur · Général</td><td>Langue (English/Español/Português — redémarrez pour appliquer partout), zoom d'interface 75–150 % par pas de 5 % (75 % recommandé par défaut), profil de firmware Stock/Custom.</td></tr>
+    <tr><td>Éditeur · Données et sauvegardes</td><td>Emplacements de sauvegarde, bibliothèques locales (IR/NAM/SnapTone), chemins de documents.</td></tr>
+    <tr><td>Éditeur · Outils</td><td>Clés des fournisseurs IA (chiffrées DPAPI), moteur audio/MIDI et sélection de ports, diagnostics locaux.</td></tr>
+    <tr><td>Pédalier · Général / Footswitch / EXP / EQ / MIDI / Rythmes</td><td>Lus depuis le pédalier connecté à l'ouverture ; les changements s'appliquent via le protocole d'appareil existant. Ouvrir les paramètres seul n'effectue aucune écriture matérielle.</td></tr>
+  </table>
+  <p>Le zoom s'applique aussi aux popups/dialogues et se règle avec <code>Ctrl</code> + molette.
+  Le pourcentage de zoom est indiqué dans les Paramètres.</p>
+
+  <h2 id="safety">13. Sécurité, sauvegardes et limites</h2>
+  <ul>
+    <li><strong>Sauvegardes d'abord :</strong> avant les écritures persistantes, l'éditeur sauvegarde une copie des presets concernés
+    (chemin dans la barre de statut). Gardez ces dossiers.</li>
+    <li><strong>Aucun flash de firmware :</strong> les mises à jour de firmware et le reset d'usine sont délibérément exclus de cette app.</li>
+    <li><strong>Écritures vérifiées</strong> par relecture quand le protocole le permet ; les opérations multi-slots ne sont pas atomiques —
+    si l'une échoue, inspectez la sauvegarde et l'état réel du pédalier avant de réessayer. Ne répétez jamais une écriture à l'aveugle.</li>
+    <li><strong>Un seul éditeur à la fois :</strong> fermez l'éditeur officiel Valeton et les autres apps utilisant le GP-200 avant de vous connecter ici.</li>
+    <li><strong>Limites connues :</strong> les fonctions Custom requièrent les capacités USB MX42 négociées (le masque ne prouve pas l'identité du firmware) ;
+    un bloc NAM sélectionné par preset maximum (32 stockés) ; les codes d'effets inconnus sont préservés dans les presets
+    mais affichés sans contrôles d'édition ; l'import ZIP n'accepte que des fichiers <code>.prst</code> validés ; le protocole n'expose aucun pourcentage de charge DSP mesuré
+    (le contrôle DSP de l'éditeur est un test d'admission non mutatif, jamais une sauvegarde).</li>
+  </ul>
+
+  <h2 id="troubleshooting">14. Dépannage</h2>
+  <h3>Le pédalier ne se connecte pas / réessaie sans cesse</h3>
+  <ul>
+    <li>Mettez le mode USB du pédalier sur <strong>MIDI/éditeur</strong> (le mode audio USB énumère des ports qui ne répondent pas au protocole de l'éditeur).</li>
+    <li>Utilisez un câble USB de données sur un port USB direct du PC (pas un hub non alimenté) ; vérifiez l'alimentation et l'écran de démarrage du pédalier.</li>
+    <li>Fermez l'éditeur officiel Valeton, les DAW et les onglets de navigateur utilisant le GP-200. N'exécutez toujours qu'un seul éditeur à la fois.</li>
+    <li>Cliquez le badge de connexion (en haut à gauche) pour rescanner/reconnecter manuellement. Après des échecs répétés, l'app arrête les réessais automatiques et affiche un dialogue de diagnostic — suivez sa checklist, corrigez la cause, puis cliquez à nouveau sur Connecter.</li>
+    <li>Exécutez <code>GP200 Replica.exe --self-test</code> depuis un terminal : les lignes d'énumération MIDI montrent exactement quels ports GP-200 Windows voit. Comparez avec le mode USB actuel du pédalier.</li>
+  </ul>
+  <h3>Liste de presets vide</h3>
+  <ul>
+    <li>Mettez la source du panneau de droite sur <strong>GP-200 · 256 positions</strong> (la vue locale ne montre que les fichiers ouverts).</li>
+    <li>Attendez la fin du chargement en arrière-plan (progression dans la barre de statut), ou cliquez <strong>Lire les 256 presets</strong>.</li>
+    <li>Videz la recherche et mettez les filtres banque/collection sur Tous.</li>
+  </ul>
+  <h3>Texte coupé dans les menus déroulants</h3>
+  <p>Les sélecteurs de blocs tronquent les longs noms avec une ellipse — survolez le sélecteur pour le nom complet.
+  La liste déroulante elle-même affiche les noms complets.</p>
+  <h3>La langue affiche encore de l'espagnol</h3>
+  <p>Les changements de langue s'appliquent après redémarrage de l'éditeur. Quelques chaînes longues (principalement dans Jam Studio) sont encore en cours de localisation —
+  l'éditeur principal, la bibliothèque de presets et les dialogues suivent la langue sélectionnée.</p>
+  <h3>L'app demande de télécharger .NET</h3>
+  <p>Utilisez le ZIP de version de la <a href="download.html">page de téléchargement</a> et gardez le dossier complet ensemble
+  (runtime inclus). Si vous avez lancé une sortie de build nue, utilisez le dossier de version
+  ou installez la version de runtime .NET épinglée dans <code>global.json</code> du dépôt.</p>
+
+  <h2 id="building">15. Compiler depuis les sources</h2>
+  <p>Pour les développeurs : installez le SDK .NET épinglé dans <code>global.json</code> (Windows x64 avec les packs de ciblage Windows Desktop),
+  puis depuis la racine du dépôt :</p>
+  <pre><code>dotnet build Editor\Gp200.Replica.csproj -c Release
+dotnet run --project Editor -c Release
+Editor\bin\Release\net9.0-windows\"GP200 Replica.exe" --self-test</code></pre>
+  <p>Le harnais de self-test (plus de 25 contrôles : catalogue, sélection MIDI, topologie de presets, validation CLO, DSP/loudness,
+  politique IA, templates UI) fonctionne sans matériel ; les tests live IA/matériel requièrent des opt-ins explicites par environnement
+  (<code>GP200_RUN_LIVE_AI_TEST=1</code>, <code>GP200_RUN_LIVE_HARDWARE_TEST=1</code>). Le script de publication
+  (<code>scripts\build-app.ps1</code>) produit le dossier distribuable avec runtime privé ;
+  le convertisseur natif NAM/rééchantillonneur IR optionnel se reconstruit via <code>scripts\build-native.ps1</code> (CMake + MSVC).</p>
+  <p>Voir <code>docs/ARCHITECTURE.md</code>, <code>docs/BUILD.md</code> et <code>docs/LIMITATIONS.md</code> dans le dépôt
+  pour l'architecture, le build et les limites connues.</p>
+</main>
+
+<footer>
+  <p>GP-200 Custom Editor — développement communautaire indépendant, sans affiliation, parrainage ni approbation de Valeton ou Sunvalley Group.
+  Publié sous GPL-3.0-only.<br>
+  <a href="index.html">Accueil</a> · <a href="download.html">Télécharger</a> ·
+  <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">Code source</a></p>
+</footer>
+</body>
+</html>

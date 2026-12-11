@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GP-200 Custom Editor — Valeton GP-200 社区编辑器</title>
+<meta name="description" content="面向 Valeton GP-200 多效果处理器的高级 Windows 桌面编辑器与工作室套件，适用于吉他和贝斯。双链路由、Amp & Cab Studio、NAM/SnapTone/IR 管理、AI Preset Studio、调音器、响度测量和 Jam Studio。">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand" href="index.html">GP-200 <span class="accent">Custom Editor</span></a>
+    <nav>
+      <a href="index.html" class="active">首页</a>
+      <a href="guide.html">指南</a>
+      <a href="download.html">下载</a>
+      <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">GitHub</a>
+      <span class="lang-switch"><a href="../index.html">EN</a><a href="../de/index.html">DE</a><a href="../es/index.html">ES</a><a href="../pt/index.html">PT</a><a href="../fr/index.html">FR</a><a href="../zh/index.html" class="active">ZH</a><a href="../ru/index.html">RU</a></span>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>GP-200 <span class="accent">Custom Editor</span></h1>
+    <p class="lead">一款面向 <strong>Valeton GP-200</strong> 多效果处理器的高级 Windows 桌面编辑器与工作室套件 —
+    为吉他<em>和</em>贝斯演奏者打造。浏览全部 256 个预设、编辑每个效果块、路由双链并行信号、加载 NAM 模型与 IR、
+    用 AI 生成预设、调音、测量响度，并与分离的音轨一起即兴演奏。</p>
+    <a class="btn" href="download.html">下载最新版本</a>
+    <a class="btn secondary" href="guide.html">阅读用户指南</a>
+    <p class="muted" style="margin-top:1rem">支持官方 <strong>Stock</strong> 固件和社区 <strong>Custom / MX42</strong> 固件配置
+    （可在<em>设置 &gt; 编辑器 &gt; 通用</em>中选择）。</p>
+    <img class="screenshot" src="../GP200CUSTOM%20EDITOR.PNG" alt="GP-200 Custom Editor 主窗口，显示预设链和控制旋钮">
+  </section>
+
+  <div class="callout warn">
+    <p><strong>Beta 软件。</strong>本社区编辑器正在积极开发中，尚不推荐用于关键的现场演出。
+    同步和硬件边界情况仍在持续优化。同步前请务必备份预设 — 编辑器也会在每次写入前自动备份。</p>
+  </div>
+
+  <h2>功能概览</h2>
+  <div class="grid">
+    <div class="card">
+      <h3>双链 A/B 路由</h3>
+      <p>将信号拆分为并行分支，支持混合、子采样对齐和 B 分支相位反转。
+      非常适合并行干净/失真贝斯音色或吉他干湿信号设置。一键将完整路由块同步到踏板。</p>
+    </div>
+    <div class="card">
+      <h3>Amp &amp; Cab Room Studio</h3>
+      <p>专用放大器工作室：Gain/EQ/Presence/Master、集成噪声门、5 段图形参数 EQ，
+      以及带低切/高切和麦克风距离的箱体/麦克风模拟。</p>
+    </div>
+    <div class="card">
+      <h3>效果块变形（Slot Morphing）</h3>
+      <p>右键点击任意效果块，即可在 11 个模块（WAH、PRE、DST、AMP、NR、CAB、EQ、MOD、DLY、RVB、VOL）之间互换，
+      同时保持信号路径连贯。</p>
+    </div>
+    <div class="card">
+      <h3>AI Preset Studio</h3>
+      <p>使用真实 AI 模型（Google Gemini、Anthropic Claude、OpenRouter 或本地 Ollama/LM Studio）生成完整预设和 4 场景库。
+      用自然语言描述声音、迭代优化，并将方案注入测试槽位（自动备份）。</p>
+    </div>
+    <div class="card">
+      <h3>NAM、SnapTone 与 IR 管理</h3>
+      <p>管理 32 个硬件 NAM 槽位，将 NAM 模型转换为字节精确的 SnapTone <code>.clo</code> 文件，
+      并通过内置重采样器加载脉冲响应（WAV 44.1/48 kHz）。</p>
+    </div>
+    <div class="card">
+      <h3>场景与脚踏开关</h3>
+      <p>每个预设 4 个演出场景（A/B/C/D）、Patch/Stomp/User 脚踏模式和可视化 CTRL 分配矩阵 —
+      通过 SFU1 协议同步到踏板。</p>
+    </div>
+    <div class="card">
+      <h3>频闪调音器</h3>
+      <p>高精度频闪调音器，音名大字显示、精确频率（Hz）和输入电平表。
+      通过所选音频输入本地运行 — 吉他或贝斯均可。</p>
+    </div>
+    <div class="card">
+      <h3>BS.1770 响度工具</h3>
+      <p>实时响度测量（瞬时 + 集成 LUFS）和一键自动电平匹配，将当前预设调整到 −14 LUFS（流媒体）或 −16 LUFS。</p>
+    </div>
+    <div class="card">
+      <h3>Jam &amp; Stem Studio</h3>
+      <p>BandLab 风格多轨工作区：将歌曲分离为 6 条音轨（吉他、人声、钢琴、鼓、贝斯、其他），
+      静音/独奏音轨、现场录音，并通过时间轴触发预设/场景切换。</p>
+    </div>
+    <div class="card">
+      <h3>256 预设库</h3>
+      <p>读取和浏览全部 64 个库 × 4 个槽位，按名称或位置搜索、收藏和歌曲列表，
+      导入/导出 <code>.prst</code> 和 ZIP 归档、整库备份。</p>
+    </div>
+    <div class="card">
+      <h3>音频音色分析</h3>
+      <p>本地分析参考音频（MP3/WAV/M4A/AAC）：峰值因数、6 频段频谱平衡、频谱质心和速度估算 —
+      是复刻录音音色的良好起点。</p>
+    </div>
+    <div class="card">
+      <h3>硬件安全优先</h3>
+      <p>严格的 <code>.clo</code> 校验（8840 字节、VTSI 头、CRC）、每次写入前自动备份、
+      回读验证，且应用内不提供固件刷写或恢复出厂设置。</p>
+    </div>
+  </div>
+
+  <h2>三步快速上手</h2>
+  <ol class="steps">
+    <li><strong>下载：</strong>从<a href="download.html">下载页面</a>获取发布 ZIP，解压完整文件夹并运行 <code>GP200 Replica.exe</code>。
+    请保持文件夹完整 — <code>runtime</code>、<code>Data</code> 和 <code>Converter</code> 与 exe 配套。</li>
+    <li><strong>连接：</strong>通过 USB 连接 GP-200（踏板 USB 模式设为 MIDI/编辑器模式），启动编辑器，
+    等待连接徽标显示实时同步。256 预设库会在后台自动加载。</li>
+    <li><strong>浏览演奏：</strong>点击右侧列表中的预设（或用方向键浏览并按 Enter）—
+    踏板和界面会同步切换。编辑效果链中的模块，然后点 Save 保存。</li>
+  </ol>
+  <p>详细说明、工作流程和故障排除见<a href="guide.html">用户指南</a>。</p>
+
+  <h2>系统要求</h2>
+  <ul>
+    <li>Windows 10/11 x64</li>
+    <li>通过 USB 连接的 Valeton GP-200（数据线）</li>
+    <li>发布 ZIP：无需安装 .NET — 运行时已包含在 <code>runtime</code> 文件夹中</li>
+    <li>从源码构建：<code>global.json</code> 中固定的 .NET SDK（见指南）</li>
+  </ul>
+
+  <div class="callout">
+    <p><strong>一次只运行一个编辑器。</strong>请只运行一个 GP-200 编辑器（本编辑器或官方 Valeton 编辑器）。
+    两个编辑器按查询逐个打开 MIDI 端口会互相饿死 — 回复会发给当时持有输入端口的应用。</p>
+  </div>
+</main>
+
+<footer>
+  <p>GP-200 Custom Editor — 独立的社区开发项目，与 Valeton 或 Sunvalley Group 无隶属、赞助或背书关系。
+  以 GPL-3.0-only 发布。<br>
+  <a href="guide.html">指南</a> · <a href="download.html">下载</a> ·
+  <a href="https://github.com/smallbutfine/GP200_Custom_Editor" target="_blank" rel="noopener">源代码</a></p>
+</footer>
+</body>
+</html>
