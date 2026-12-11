@@ -191,6 +191,20 @@ public sealed class AmpCabStudioWindow : Window
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = UiText.Language == "es" ? "Modelo de Amplificador:" : "Amplifier Model:", FontSize = 11, Foreground = DarkUiTheme.MutedBrush, Margin = new Thickness(0, 0, 0, 4) });
         sp.Children.Add(ampSelector);
+        var ampTone3000 = new Button { Content = UiText.Language == "es" ? "Explorar TONE3000…" : "Browse TONE3000…", Margin = new Thickness(0, 0, 0, 8), HorizontalAlignment = HorizontalAlignment.Left };
+        ampTone3000.Click += async (_, _) =>
+        {
+            try
+            {
+                var picked = await Tone3000Dialogs.PickToneAsync(this, "amp_amp-cab", "nam", null);
+                if (picked == null) return;
+                new Mx42NamWindow(true, picked.Value.Path) { Owner = this }.ShowDialog();
+                PopulateModels();
+                SyncFromDocument();
+            }
+            catch (Exception ex) { UiDialogs.Show(this, ex.Message, "TONE3000"); }
+        };
+        sp.Children.Add(ampTone3000);
         sp.Children.Add(ampBypass);
         sp.Children.Add(ampKnobsHost);
 
@@ -299,6 +313,19 @@ public sealed class AmpCabStudioWindow : Window
         var sp = new StackPanel();
         sp.Children.Add(new TextBlock { Text = UiText.Language == "es" ? "Cabina / Respuesta de Impulso (IR):" : "Cabinet / Impulse Response (IR):", FontSize = 11, Foreground = DarkUiTheme.MutedBrush, Margin = new Thickness(0, 0, 0, 4) });
         sp.Children.Add(cabSelector);
+        var cabTone3000 = new Button { Content = UiText.Language == "es" ? "Explorar TONE3000…" : "Browse TONE3000…", Margin = new Thickness(0, 0, 0, 8), HorizontalAlignment = HorizontalAlignment.Left };
+        cabTone3000.Click += async (_, _) =>
+        {
+            try
+            {
+                var picked = await Tone3000Dialogs.PickToneAsync(this, "cab", "ir", null);
+                if (picked == null) return;
+                new IrImportWindow(() => DeviceMidi.ReadCatalogAsync(0x1009), async record => { var response = await DeviceMidi.SendIrAsync(record); if (response.CleanupErrors.Count != 0) throw new System.IO.IOException(UiText.T("El driver MIDI no se liberó correctamente.")); }, picked.Value.Path) { Owner = this }.ShowDialog();
+                SyncFromDocument();
+            }
+            catch (Exception ex) { UiDialogs.Show(this, ex.Message, "TONE3000"); }
+        };
+        sp.Children.Add(cabTone3000);
         sp.Children.Add(cabBypass);
         sp.Children.Add(cabKnobsHost);
 

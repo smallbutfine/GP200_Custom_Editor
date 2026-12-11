@@ -27,6 +27,10 @@ public sealed record AppPreferences
     public string AnalysisPath {get;init;}=Path.Combine(AppContext.BaseDirectory,"Documentation");
     public string FirmwarePath {get;init;}=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),"GP200","firmware.bin");
     public string StemKitPath {get;init;}="";
+    public string Tone3000AccessToken {get;init;}="";
+    public string Tone3000RefreshToken {get;init;}="";
+    public long Tone3000TokenExpiresAt {get;init;}
+    public bool Tone3000SplashSeen {get;init;}
     public static string FilePath=>AppPaths.Preferences;
 
     public static string EncryptSecret(string plainText)
