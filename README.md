@@ -1,6 +1,6 @@
 # GP-200 Custom Editor (Enhanced Community Edition)
 
-An advanced, high-performance Windows desktop editor and studio suite for the **Valeton GP-200** multi-effects processor.  
+An advanced, high-performance Windows desktop editor and studio suite for the **Valeton GP-200** multi-effects processor.
 Developed and maintained by [WillBV26](https://github.com/WillBV26), expanding upon the foundational reverse-engineering work of [Goaltoday](https://github.com/Goaltoday/GP200_Custom_Editor), the firmware mods of [GP-200-FIRMWARE-MODS](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS), and the studio workflow ideas of [rudywidmer/GP200-Studio](https://github.com/rudywidmer/GP200-Studio).
 
 Supports both official **Stock** firmware and community **Custom / MX42** firmware profiles (selectable in *Settings > Editor > General*).
@@ -9,9 +9,8 @@ Supports both official **Stock** firmware and community **Custom / MX42** firmwa
 
 ---
 
-> ⚠️ **PROJECT STATUS & BETA DISCLAIMER / AVISO IMPORTANTE (BETA ACTIVA)**  
-> **English:** This software is currently under **active development, testing, and continuous refinement**. It is an experimental community beta and is **not yet recommended for 100% mission-critical live stage use**; synchronization, features, and hardware edge-cases are still being optimized. Always make backups of your presets before syncing.  
-> **Español:** Este software se encuentra en **fase experimental (Beta) bajo desarrollo activo, ajuste y refinamiento continuo**. **Aún NO está al 100% para uso definitivo en presentaciones en vivo críticas**; se siguen puliendo y optimizando funciones, sincronizaciones y detalles de hardware. Mantén siempre copias de seguridad de tus presets.
+> ⚠️ **PROJECT STATUS & BETA DISCLAIMER**
+> This software is currently under **active development, testing, and continuous refinement**. It is an experimental community beta and is **not yet recommended for 100% mission-critical live stage use**; synchronization, features, and hardware edge-cases are still being optimized. Always make backups of your presets before syncing.
 
 ---
 
@@ -21,106 +20,121 @@ Supports both official **Stock** firmware and community **Custom / MX42** firmwa
 
 ---
 
-## ⚡ Capacidades del Programa & Mejoras de este Fork (Features)
+## 📖 Documentation & Download
 
-### 🔀 Ruteo Dual Chain A/B en Tiempo Real
-- **Topología Paralela Completa:** División de la señal en cuatro zonas independientes: Entrada (*IN*), Rama A (*Branch A*), Rama B (*Branch B*) y Salida (*OUT*).
-- **Controles Acústicos de Cadena:**
-  - `BLEND`: Mezcla continua de 0% a 100% entre ambas ramas paralelas.
-  - `ALIGN`: Alineación temporal en sub-muestras estéreo para compensar discrepancias de latencia entre capturas NAM y respuestas de impulso (IR).
-  - `PHASE B · invert`: Inversión instantánea de polaridad en 180° sobre la Rama B para erradicar cancelaciones de fase acústicas.
-- **Punto de División (Split A/B):** Control interactivo para desplazar el punto de ramificación en la cadena y botón de distribución inteligente balanceada (`Auto A/B`).
-- **Sincronización Directa al Pedal:** Botón dedicado `⚡ Sincronizar Cadena en GP-200` que envía el bloque completo de 14 palabras de ruteo directamente a la memoria de la pedalera.
-
-### 🎛️ Amp & Cab Room Studio (Estudio Visual Dedicado de Amplificador y Cabina)
-- **Cabezal Valvular Interactivo:** Entorno visual especializado (`AmpCabStudioWindow`) con perillas analógicas de alta sensibilidad para Gain, Bass, Middle, Treble, Presence y Master (con debouncing ultra-rápido de 20 ms).
-- **Sección de Dinámica y Noise Gate:** Compuerta de ruido integrada en el módulo de amplificación con umbral en dB y decaimiento (*Decay*) ajustable.
-- **Ecualizador Paramétrico Gráfico de 5 Bandas:** Moldeado tonal preciso en 80 Hz, 400 Hz, 1.6 kHz, 4 kHz y 8 kHz con escala dinámica de ±12 dB.
-- **Simulador de Sala y Microfonía de Estudio:** Selección de 4 micrófonos clásicos (*Dyn 57*, *Ribbon 121*, *Cond 87*, *Dyn 421*), filtros de corte de graves (*Low Cut* 20-200 Hz), corte de agudos (*Hi Cut* 3-16 kHz), distancia y balance de mezcla dual.
-
-### 🔄 Morfismo Dinámico de Bloques (Slot Morphing)
-- **Intercambio Dinámico de Módulos:** Menú contextual al hacer clic derecho sobre cualquier bloque del rig que permite mutar e intercambiar cualquier posición de la cadena entre los 11 módulos (WAH, PRE, DST, AMP, NR, CAB, EQ, MOD, DLY, RVB, VOL) manteniendo la coherencia de la señal y el enrutamiento.
-
-### 🧠 AI Preset Studio 100% Real (Basado en LLMs de Última Generación)
-- **Sin Generadores Sintéticos Falsos:** Se eliminan los algoritmos heurísticos locales; el 100% de las propuestas es generado por modelos de lenguaje reales analizando el mapa oficial de parámetros y algoritmos del pedal.
-- **Modelos Oficiales de Vanguardia:**
-  - **Google Gemini:** Prioriza por defecto `gemini-2.5-flash-lite` (mayor cuota, menor latencia y sin bloqueos 429), seguido de `gemini-2.5-flash` y `gemini-2.5-pro`.
-  - **Anthropic Claude & OpenRouter:** Integración de API completa con validación dinámica de modelos activos.
-- **Búsqueda Web de Rigs de Artistas:** Extracción contextual de amplificadores, cajas y efectos reales del artista o canción para guiar a la IA.
-- **Inyección Directa en Slot de Prueba:** Envío inmediato al pedal en posición de prueba (por defecto 58-D) con respaldo automático previo en disco.
-- **Bancos de 4 Escenas (A/B/C/D) y Estructura Musical:** Generación de escenas para directos y presets por secciones de canción (Clean, Crunch, Dist, Lead).
-- **Refinamiento en Lenguaje Natural:** Opciones interactivas de ajuste tonal (*"más cuerpo en graves"*, *"delay en corchea con punto"*, *"convertir a Dual Chain A/B"*).
-- **Seguridad Criptográfica:** Credenciales protegidas con DPAPI de Windows en el almacenamiento local del usuario (`%LocalAppData%`).
-
-### 🎵 Analizador Acústico DSP Multi-Formato
-- **Compatibilidad de Audio:** Carga y decodificación directa de pistas en `.mp3`, `.wav`, `.m4a` y `.aac`.
-- **Extracción de Parámetros FFT:** Motor DSP local que calcula factor de cresta dinámico (clasificación Clean, Crunch o High-Gain), equilibrio en 6 bandas de frecuencia (Sub-Bass, Bass, Low-Mids, High-Mids, Presence, Air), centroide espectral y estimación de tempo en BPM.
-
-### 🔊 Medidor de Sonoridad BS.1770 LUFS & Auto-Nivelación
-- **Monitoreo en Tiempo Real:** Medición de nivel pico (*True Peak*), nivel RMS y sonoridad en LUFS Momentáneo e Integrado mediante captura de audio de Windows (WASAPI / Loopback).
-- **Auto-Nivelación Activa con 1 Clic:** Botón `⚡ Auto-Nivelar activo a -14 LUFS / -16 LUFS` que calcula la diferencia en dB respecto a los estándares de emisión y ajusta en caliente el volumen general en la memoria local y en la GP-200.
-
-### 📦 Gestión de 32 Slots NAM & SnapTone .CLO
-- **32 Slots de Hardware NAM:** Gestor desbloqueado para cargar modelos de Neural Amp Modeler directamente al pedal.
-- **Soporte Dual NAM Concurrente:** Hasta 2 bloques NAM simultáneos por preset bajo firmware MX42.
-- **Puente NamToClo Integrado:** Conversión automática a modelos SnapTone `.clo` byte-exactos (cabecera `VTSI`, 8840 bytes exactos con verificación CRC16).
-- **Cargador de Respuestas de Impulso (IR):** Importación de archivos `.wav` a 44.1 kHz y 48 kHz con explorador de biblioteca local.
-
-### 🎯 Afinador Estroboscópico de Estudio & Asignación SFU1
-- **Afinador de Alta Precisión:** Interfaz estroboscópica gráfica fluida, visualización de nota musical en formato gigante, frecuencia exacta en Hz y medidor VU de entrada.
-- **Estado del Afinador:** Si la entrada seleccionada está en silencio, muestra "Sin señal · toca una cuerda" en vez de dejar vacía la pantalla.
-- **Gestión de Footswitches (Protocolo SFU1):** Configuración visual de pulsadores en modos Patch, Stomp y User con matriz de control CTRL 8x11 y sincronización directa de 4 escenas en un solo envío.
-
-### 🖥️ Interfaz Moderna Dark Pro & Cero Parpadeo (Anti-Flicker)
-- **Motor Anti-Flicker:** Actualización granular in-place. La conmutación de bypass, el cambio de bloques seleccionados y el movimiento de perillas no destruyen ni reconstruyen la ventana.
-- **Ajustes con Navegación Lateral:** Settings separa claramente las preferencias del editor (idioma, zoom, perfil, datos y herramientas locales) de los ajustes del pedal (general, Footswitch, EXP, EQ, MIDI y ritmos). Las secciones del pedal se leen al abrirlas; no se muestra una escritura de firmware.
-- **Sin Opciones Duplicadas:** El zoom, el acceso a Footswitch y la inspección BIN se administran desde Settings, no se repiten en la barra de inicio. La configuración de proveedores IA permanece en su flujo real de AI Preset Studio.
-- **Zoom Dinámico y Escalado:** Control persistente del 75% al 150% en pasos de 5%, 75% recomendado por defecto en instalaciones nuevas y preferencias guardadas sin sobrescribir la elección del usuario; porcentaje indicado en Settings y escala compartida con ventanas emergentes.
-- **Desplazamiento con Rueda:** Los diálogos y paneles internos desplazan la sección bajo el puntero con la rueda del mouse; los selectores y sliders conservan su interacción propia.
-- **Amp & Cab Room Adaptable:** Las tarjetas de amplificador, EQ/noise gate y cabina se ajustan al ancho disponible; los controles de AMP y microfonía se reorganizan en varias filas en ventanas más estrechas.
-- **Diagnóstico de Audio:** Afinador y medidor muestran la entrada seleccionada, backend de captura, errores/fallback y estado de espera. La recepción de audio real depende de elegir una entrada conectada con señal; el loopback solo recoge audio que reproduce el PC.
-- **Tema Oscuro Universal Windows 11:** Plantillas personalizadas para todos los `ComboBox`, `ListBox`, `TextBox` y ventanas emergentes, garantizando legibilidad total sin textos blancos sobre fondos blancos.
-- **Transporte MIDI WinMM Resiliente:** Detección de puertos robusta que prioriza los endpoints principales de la GP-200 y descarta puertos virtuales secundarios.
+- **Website (GitHub Pages):** https://smallbutfine.github.io/GP200_Custom_Editor/
+- **User guide:** [docs/guide.html](docs/guide.html) — connecting, browsing/editing presets, dual-chain, Amp & Cab, scenes, NAM/IR, AI studio, tuner, loudness, Jam studio, settings, safety and troubleshooting, for guitar and bass players
+- **Download:** [latest release](https://github.com/smallbutfine/GP200_Custom_Editor/releases/latest) — extract the whole ZIP folder and run `GP200 Replica.exe` (bundled runtime included, no .NET install needed)
 
 ---
 
-## 🔒 Seguridad Hardware (Anti-Brick)
+## ⚡ Features
 
-- **Validación Estricta de Integridad:** Toda inyección `.clo` exige validación estricta de 8840 bytes con cabecera `"VTSI"` y CRC16.
-- **Respaldos Automáticos:** Antes de cualquier escritura en la GP-200, el editor guarda automáticamente una copia de seguridad del preset en disco (`Backups/`).
-- **Exclusión de Funciones Críticas:** *Las actualizaciones de firmware y el formateo de fábrica quedan deliberadamente excluidos para evitar cualquier riesgo de bloqueo del dispositivo.*
+### 🔀 Real-Time Dual Chain A/B Routing
+- **Full parallel topology:** split the signal into four independent zones: Input (*IN*), Branch A, Branch B, and Output (*OUT*).
+- **Acoustic chain controls:**
+  - `BLEND`: continuous 0%–100% mix between the parallel branches.
+  - `ALIGN`: sub-sample stereo time alignment to compensate latency differences between NAM captures and impulse responses (IR).
+  - `PHASE B · invert`: instant 180° polarity inversion on Branch B to eliminate acoustic phase cancellation.
+- **Split point (Split A/B):** interactive control to move the branching point in the chain, plus a balanced auto-distribution button (`Auto A/B`).
+- **Direct pedal sync:** dedicated `⚡ Sync Chain to GP-200` button sends the complete routing block to the pedalboard.
+
+### 🎛️ Amp & Cab Room Studio
+- **Interactive tube head:** dedicated visual workspace (`AmpCabStudioWindow`) with high-sensitivity knobs for Gain, Bass, Middle, Treble, Presence and Master (ultra-fast 20 ms debouncing).
+- **Dynamics & noise gate:** noise gate integrated into the amp module with adjustable dB threshold and decay.
+- **Graphical 5-band parametric EQ:** precise tonal shaping at 80 Hz, 400 Hz, 1.6 kHz, 4 kHz and 8 kHz with ±12 dB range.
+- **Room & studio microphone simulation:** four classic mics (*Dyn 57*, *Ribbon 121*, *Cond 87*, *Dyn 421*), low-cut (20–200 Hz) and high-cut (3–16 kHz) filters, distance and dual-mic mix balance.
+
+### 🔄 Dynamic Block Morphing (Slot Morphing)
+- **Module swapping:** right-click any rig block to morph/swap any chain position between the 11 modules (WAH, PRE, DST, AMP, NR, CAB, EQ, MOD, DLY, RVB, VOL) while keeping signal coherence and routing.
+
+### 🧠 AI Preset Studio (real LLM-based)
+- **No fake synthetic generators:** local heuristic algorithms were removed; 100% of proposals are generated by real language models analyzing the pedal's official parameter and algorithm map.
+- **Leading providers:**
+  - **Google Gemini:** defaults to `gemini-3.1-flash-lite` (highest quota headroom, lowest latency), followed by other available Gemini models after in-app validation.
+  - **Anthropic Claude & OpenRouter:** full API integration with dynamic validation of active models.
+  - **Local AI:** Ollama / LM Studio on localhost — no cloud API key required.
+- **Artist rig web search:** contextual extraction of real amps, cabs and effects for the artist/song to guide the AI.
+- **Direct test-slot injection:** immediate send to the pedal at the test position (default 58-D) with automatic on-disk backup first.
+- **4-scene banks (A/B/C/D) & song structure:** scene generation for live use and presets by song section (Clean, Crunch, Dist, Lead).
+- **Natural-language refinement:** interactive tonal adjustments (*"more body in the lows"*, *"dotted-eighth delay"*, *"convert to Dual Chain A/B"*).
+- **Cryptographic security:** credentials protected with Windows DPAPI in local user storage (`%LocalAppData%`).
+
+### 🎵 Multi-Format DSP Acoustic Analyzer
+- **Audio compatibility:** direct loading/decoding of `.mp3`, `.wav`, `.m4a` and `.aac` tracks.
+- **FFT parameter extraction:** local DSP engine computing crest factor (Clean / Crunch / High-Gain classification), 6-band frequency balance (Sub-Bass, Bass, Low-Mids, High-Mids, Presence, Air), spectral centroid and BPM tempo estimation.
+
+### 🔊 BS.1770 LUFS Loudness Meter & Auto-Leveling
+- **Real-time monitoring:** true-peak, RMS and momentary/integrated LUFS loudness via Windows audio capture (WASAPI / loopback).
+- **One-click auto-leveling:** `⚡ Auto-level active preset to -14 LUFS / -16 LUFS` computes the dB difference to broadcast standards and adjusts overall volume live in local memory and on the GP-200.
+
+### 📦 32 NAM Slots & SnapTone .CLO Management
+- **32 hardware NAM slots:** manager to load Neural Amp Modeler models directly to the pedal (one selected NAM block per preset, including bypassed blocks; up to 32 stored models).
+- **Integrated NamToClo bridge:** automatic conversion to byte-exact SnapTone `.clo` models (`VTSI` header, exactly 8840 bytes with CRC16 verification).
+- **Impulse response (IR) loader:** import `.wav` files at 44.1 kHz and 48 kHz with a local library browser.
+
+### 🎯 Studio Strobe Tuner & SFU1 Footswitch Assignment
+- **High-precision tuner:** fluid graphical strobe interface, giant note display, exact frequency in Hz and input VU meter.
+- **Tuner state:** with a silent input it shows “No signal · play a note” instead of leaving the screen blank.
+- **Footswitch management (SFU1 protocol):** visual switch configuration in Patch, Stomp and User modes with an 8×11 CTRL matrix and direct 4-scene synchronization in a single send.
+
+### 🎧 GP-200 Stem & Jam Studio
+- **Multitrack workspace:** separate songs into 6 stems (guitar, vocals, piano, drums, bass, other) with StemKit, mute/solo track headers, live recording and timeline preset/scene automation triggers.
+- **Audio import:** local files or web/YouTube audio via the bundled provisioning flow.
+
+### 🖥️ Modern Dark Pro Interface & Zero Flicker (Anti-Flicker)
+- **Anti-flicker engine:** granular in-place updates. Bypass toggling, block selection changes and knob movement do not destroy/rebuild the window.
+- **Settings with side navigation:** Settings clearly separates editor preferences (language, zoom, profile, data and local tools) from pedal settings (general, Footswitch, EXP, EQ, MIDI and rhythms). Pedal sections are read when opened; no firmware write is shown there.
+- **No duplicated options:** zoom, Footswitch access and BIN inspection are managed from Settings, not repeated in the home bar. AI provider configuration stays in the real AI Preset Studio flow.
+- **Dynamic zoom & scaling:** persistent 75%–150% control in 5% steps (75% recommended default on new installs, saved preference never overwritten); percentage shown in Settings and scale shared with popup windows.
+- **Mouse-wheel routing:** dialogs and internal panels scroll the section under the pointer; selectors and sliders keep their own interaction.
+- **Adaptive Amp & Cab Room:** amp, EQ/noise-gate and cab cards adapt to available width; AMP and microphone controls reorganize into multiple rows in narrower windows.
+- **Audio diagnostics:** tuner and meter show the selected input, capture backend, errors/fallback and waiting state. Real audio reception depends on choosing a connected input with signal; loopback only captures audio the PC plays.
+- **Universal Windows 11 dark theme:** custom templates for all `ComboBox`, `ListBox`, `TextBox` and popup windows, guaranteeing full readability (no white-on-white text).
+- **Resilient WinMM MIDI transport:** robust port detection prioritizing the main GP-200 endpoints and discarding secondary virtual ports. Run only one GP-200 editor at a time.
 
 ---
 
-## 🛠️ Compilación y Ejecución desde Código Fuente
+## 🔒 Hardware Safety (Anti-Brick)
 
-### Requisitos
+- **Strict integrity validation:** every `.clo` injection requires strict validation of 8840 bytes with `"VTSI"` header and CRC16.
+- **Automatic backups:** before any write to the GP-200, the editor automatically saves a backup copy of the preset to disk (`Backups/`).
+- **Critical functions excluded:** *firmware updates and factory reset are deliberately excluded to avoid any risk of bricking the device.*
+
+---
+
+## 🛠️ Building & Running from Source
+
+### Requirements
 - Windows 10/11 x64
-- [.NET 10.0 SDK](https://dotnet.microsoft.com/download)
+- [.NET 9 SDK](https://dotnet.microsoft.com/download) (version pinned in `global.json`)
 
-### Comandos de Terminal
+### Terminal commands
 
 ```powershell
-# Clonar el repositorio
-git clone https://github.com/WillBV26/GP200_Custom_Editor.git
+# Clone the repository
+git clone https://github.com/smallbutfine/GP200_Custom_Editor.git
 cd GP200_Custom_Editor
 
-# Compilar en modo Release
+# Build in Release mode
 dotnet build Editor\Gp200.Replica.csproj -c Release
 
-# Ejecutar el editor
+# Run the editor
 dotnet run --project Editor -c Release
 
-# Ejecutar el arnés automatizado de pruebas de integridad (18 pruebas de sistema)
+# Run the automated integrity test harness (26 checks pass in a typical dev environment;
+# live AI/hardware tests are opt-in via GP200_RUN_LIVE_AI_TEST=1 / GP200_RUN_LIVE_HARDWARE_TEST=1)
 dotnet run --project Editor -c Debug -- --self-test
 ```
 
+To produce the distributable app folder with bundled runtime (as in the release ZIP), run `.\scripts\build-app.ps1` from the repository root. See [docs/BUILD.md](docs/BUILD.md) for details.
+
 ---
 
-## 📜 Créditos y Agradecimientos
+## 📜 Credits
 
-- **[WillBV26](https://github.com/WillBV26):** Arquitectura y desarrollo de este fork mejorado, Ruteo Dual Chain A/B, Amp & Cab Room Studio, Slot Morphing, AI Preset Studio 100% real, analizador DSP multi-formato, medidor BS.1770 LUFS y motor Anti-Flicker.
-- **[Goaltoday](https://github.com/Goaltoday):** Proyecto original `GP200_Custom_Editor`, ingeniería inversa del protocolo MIDI/SysEx y firmware mods [GP-200-FIRMWARE-MODS](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS) (extensiones MX42).
-- **[rudywidmer](https://github.com/rudywidmer):** Inspiración de diseño, categorización de sonidos y flujo de trabajo web ([GP200-Studio](https://github.com/rudywidmer/GP200-Studio)).
-- **[Steven Atkinson](https://github.com/sdatkinson/neural-amp-modeler):** Motor y algoritmos abiertos de Neural Amp Modeler (NAM).
-- **Comunidad:** Usuarios y colaboradores de `r/ValetonGP2OO`.
+- **[WillBV26](https://github.com/WillBV26):** architecture and development of this enhanced fork — Dual Chain A/B routing, Amp & Cab Room Studio, Slot Morphing, real AI Preset Studio, multi-format DSP analyzer, BS.1770 LUFS meter and Anti-Flicker engine.
+- **[Goaltoday](https://github.com/Goaltoday):** original `GP200_Custom_Editor` project, MIDI/SysEx protocol reverse engineering and firmware mods [GP-200-FIRMWARE-MODS](https://github.com/Goaltoday/GP-200-FIRMWARE-MODS) (MX42 extensions).
+- **[rudywidmer](https://github.com/rudywidmer):** design inspiration, sound categorization and web workflow ([GP200-Studio](https://github.com/rudywidmer/GP200-Studio)).
+- **[Steven Atkinson](https://github.com/sdatkinson/neural-amp-modeler):** open Neural Amp Modeler (NAM) engine and algorithms.
+- **Community:** users and contributors of `r/ValetonGP2OO`.
