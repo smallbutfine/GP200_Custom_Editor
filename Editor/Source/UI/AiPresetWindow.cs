@@ -612,7 +612,7 @@ internal sealed class AiPresetWindow : Window
         var optStack = new StackPanel();
         optStack.Children.Add(new TextBlock
         {
-            Text = UiText.Language == "es" ? "⚡ MODO ULTRA-RÁPIDO Y OPTIMIZADO PARA CUOTA GRATUITA" : "⚡ ULTRA-FAST & QUOTA-OPTIMIZED MODE",
+            Text = UiText.Language == "es" ? "⚡ MODO ULTRA-RÁPIDO OPTIMIZADO PARA CUOTA" : "⚡ ULTRA-FAST & QUOTA-OPTIMIZED MODE",
             FontWeight = FontWeights.Bold,
             Foreground = BrushHex("#00E5FF"),
             FontSize = 11,
@@ -890,8 +890,8 @@ internal sealed class AiPresetWindow : Window
     {
         provider.Items.Add("Google Gemini (Cloud)");
         provider.Items.Add("Anthropic Claude");
-        provider.Items.Add("OpenRouter (Gratuito)");
-        provider.Items.Add(UiText.Language == "es" ? "IA Local Gratuita (Ollama / LM Studio - localhost)" : "Free Local AI (Ollama / LM Studio - localhost)");
+        provider.Items.Add("OpenRouter");
+        provider.Items.Add(UiText.Language == "es" ? "IA Local (Ollama / LM Studio - localhost)" : "Local AI (Ollama / LM Studio - localhost)");
         provider.SelectedIndex = 0;
 
         provider.SelectionChanged += (_, _) =>
@@ -1080,8 +1080,8 @@ internal sealed class AiPresetWindow : Window
         if (prov == AiProvider.LocalAi)
         {
             apiKeyEnvStatus.Text = UiText.Language == "es"
-                ? "✓ IA Local seleccionada: Ollama (localhost:11434) o LM Studio (localhost:1234). 100% gratuita y sin límites."
-                : "✓ Local AI selected: Ollama (localhost:11434) or LM Studio (localhost:1234). Free & unmetered.";
+                ? "✓ IA Local seleccionada: Ollama (localhost:11434) o LM Studio (localhost:1234). sin clave API y sin límites de cuota."
+                : "✓ Local AI selected: Ollama (localhost:11434) or LM Studio (localhost:1234). No API key required, unmetered.";
             apiKeyEnvStatus.Foreground = BrushHex("#00E5FF");
             return;
         }
@@ -1360,9 +1360,9 @@ internal sealed class AiPresetWindow : Window
             {
                 UiDialogs.Show(this,
                     UiText.Language == "es"
-                        ? "Has alcanzado el límite de peticiones por minuto (HTTP 429) de Google AI Studio en tu cuenta gratuita.\n\nPor favor espera 20-30 segundos a que se restablezca el cupo y vuelve a pulsar el botón.\n\nRecomendación: Usa el modelo 'gemini-3.1-flash-lite' (seleccionado por defecto) para la mayor velocidad y disponibilidad."
+                        ? "Has alcanzado el límite de peticiones por minuto (HTTP 429) de Google AI Studio en tu cuenta.\n\nPor favor espera 20-30 segundos a que se restablezca el cupo y vuelve a pulsar el botón.\n\nRecomendación: Usa el modelo 'gemini-3.1-flash-lite' (seleccionado por defecto) para la mayor velocidad y disponibilidad."
                         : "Rate limit reached (HTTP 429) on Google AI Studio.\n\nPlease wait 20-30 seconds for the quota to replenish and click generate again.\n\nRecommended: Use 'gemini-3.1-flash-lite' for the best speed and headroom.",
-                    "Cuota Temporal (HTTP 429)");
+                    (UiText.Language=="es"?"Cuota Temporal (HTTP 429)":"Temporary Quota (HTTP 429)"));
             }
             else
             {
@@ -1452,9 +1452,9 @@ internal sealed class AiPresetWindow : Window
             {
                 UiDialogs.Show(this,
                     UiText.Language == "es"
-                        ? "Has alcanzado el límite de peticiones por minuto (HTTP 429) de Google AI Studio en tu cuenta gratuita.\n\nPor favor espera 20-30 segundos a que se restablezca el cupo y vuelve a pulsar el botón.\n\nRecomendación: Usa el modelo 'gemini-3.1-flash-lite' para la mayor velocidad y disponibilidad."
+                        ? "Has alcanzado el límite de peticiones por minuto (HTTP 429) de Google AI Studio en tu cuenta.\n\nPor favor espera 20-30 segundos a que se restablezca el cupo y vuelve a pulsar el botón.\n\nRecomendación: Usa el modelo 'gemini-3.1-flash-lite' para la mayor velocidad y disponibilidad."
                         : "Rate limit reached (HTTP 429) on Google AI Studio.\n\nPlease wait 20-30 seconds for the quota to replenish and click generate again.\n\nRecommended: Use 'gemini-3.1-flash-lite' for the best speed and headroom.",
-                    "Cuota Temporal (HTTP 429)");
+                    (UiText.Language=="es"?"Cuota Temporal (HTTP 429)":"Temporary Quota (HTTP 429)"));
             }
             else
             {

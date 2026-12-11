@@ -724,7 +724,7 @@ internal sealed class AiPresetGeneration
             int code=(int)response.StatusCode;
             string err=ProviderError(body);
             if(code==429)
-                throw new HttpRequestException($"Has alcanzado el límite de cuota (HTTP 429 Too Many Requests) de tu clave de {provider}. Comprueba tu plan en la consola o prueba con 'gemini-2.5-flash-lite' (mayor cuota gratuita).",null,System.Net.HttpStatusCode.TooManyRequests);
+                throw new HttpRequestException($"Has alcanzado el límite de cuota (HTTP 429 Too Many Requests) de tu clave de {provider}. Comprueba tu plan en la consola o prueba con 'gemini-3.1-flash-lite' (mayor cuota disponible).",null,System.Net.HttpStatusCode.TooManyRequests);
             throw new HttpRequestException($"El proveedor de IA ({provider}) devolvió {code} ({response.ReasonPhrase}): {err}",null,response.StatusCode);
         }
         using var document=JsonDocument.Parse(body);

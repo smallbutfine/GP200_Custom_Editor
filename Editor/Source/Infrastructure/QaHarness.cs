@@ -392,7 +392,7 @@ public static class QaHarness
         }
         catch (Exception ex) when (ex.Message.Contains("429") || ex.Message.Contains("quota") || ex.Message.Contains("Quota"))
         {
-            Skip("Live Cloud AI Call (Gemini API)", "Gemini API reached and authenticated, but free tier quota was exceeded (HTTP 429).");
+            Skip("Live Cloud AI Call (Gemini API)", "Gemini API reached and authenticated, but quota was exceeded (HTTP 429).");
         }
         catch (Exception ex) when (ex.Message.Contains("401") || ex.Message.Contains("API key not valid") || ex.Message.Contains("Unauthorized"))
         {
