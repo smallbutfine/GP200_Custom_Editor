@@ -24,10 +24,10 @@ public sealed class Mx42NamWindow : Window
     {
         EditorWindow.StyleDialog(this);
         Title = UiText.Language == "es" ? "Gestor de Modelos NAM y Catálogo .BIN · 32 Slots" : "NAM Models & .BIN Catalog Manager · 32 Slots";
-        Width = 840;
-        Height = 720;
-        MinWidth = 720;
-        MinHeight = 560;
+        Width = Math.Min(840, SystemParameters.WorkArea.Width - 24);
+        Height = Math.Min(720, SystemParameters.WorkArea.Height - 24);
+        MinWidth = Math.Min(720, Width);
+        MinHeight = Math.Min(560, Height);
         ResizeMode = ResizeMode.CanResizeWithGrip;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 

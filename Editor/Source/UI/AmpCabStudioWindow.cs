@@ -67,10 +67,10 @@ public sealed class AmpCabStudioWindow : Window
         Title = UiText.Language == "es" ? "Estudio de Amplificador y Cabina (Amp & Cab Room) · GP-200" : "Amp & Cab Room Studio · GP-200";
         WindowStyle = WindowStyle.SingleBorderWindow;
         ResizeMode = ResizeMode.CanResizeWithGrip;
-        Width = 1180;
-        Height = 780;
-        MinWidth = 920;
-        MinHeight = 580;
+        Width = Math.Min(1180, SystemParameters.WorkArea.Width - 24);
+        Height = Math.Min(780, SystemParameters.WorkArea.Height - 24);
+        MinWidth = Math.Min(920, Width);
+        MinHeight = Math.Min(580, Height);
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
         var studioLayout = BuildStudioLayout();
