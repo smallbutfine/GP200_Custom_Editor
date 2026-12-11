@@ -20,7 +20,7 @@ public sealed class Mx42NamWindow : Window
     readonly string?[] _binSlotFilePaths = new string?[32];
     readonly TextBlock[] _binSlotFileLabels = new TextBlock[32];
 
-    public Mx42NamWindow(bool readOnOpen = true, string? initialFile = null)
+    public Mx42NamWindow(bool readOnOpen = true)
     {
         EditorWindow.StyleDialog(this);
         Title = UiText.Language == "es" ? "Gestor de Modelos NAM y Catálogo .BIN · 32 Slots" : "NAM Models & .BIN Catalog Manager · 32 Slots";
@@ -63,11 +63,6 @@ public sealed class Mx42NamWindow : Window
 
         destination.ItemsSource = Enumerable.Range(0, 32).Select(i => new Mx42NamSlot(i, CatalogRuntime.Current.Mx42NamLabels[i].Split('·', 2).Last().Trim(), 0, 7, false)).ToArray();
         destination.SelectedIndex = 0;
-        if (initialFile != null && File.Exists(initialFile))
-        {
-            file.Text = initialFile;
-            name.Text = new string(Path.GetFileNameWithoutExtension(initialFile).Select(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '_' or '-' ? c : '_').Take(16).ToArray()).Trim();
-        }
         UpdateLoad();
 
         if (!Mx42Integration.Supports(Mx42Capability.NamUpload))
@@ -159,36 +154,6 @@ public sealed class Mx42NamWindow : Window
             status.Text = T("NAM cargado y lectura física íntegra verificada. No se seleccionó ni guardó ningún preset.", "NAM loaded and full physical readback verified. No preset was selected or saved.");
         });
         actions.Children.Add(load);
-
-        var tone3000Btn = Add(T("Browse TONE3000…", "Explorar TONE3000…"), async () =>
-        {
-            var picked = await Tone3000Dialogs.PickToneAsync(this, "amp_amp-cab", "nam", msg => status.Text = msg);
-            if (picked == null) return;
-            file.Text = picked.Value.Path;
-            name.Text = new string(Path.GetFileNameWithoutExtension(picked.Value.Path).Select(c => char.IsAsciiLetterOrDigit(c) || c is ' ' or '_' or '-' ? c : '_').Take(16).ToArray()).Trim();
-            UpdateLoad();
-            status.Text = T($"Downloaded '{picked.Value.Model.Name}' from TONE3000. Choose a destination slot and press Load.", $"Descargado '{picked.Value.Model.Name}' desde TONE3000. Elige un destino y pulsa Cargar.");
-            if (!CatalogRuntime.Current.IsMx42)
-            {
-                var ask = UiDialogs.Show(this, T("Your GP-200 is in Stock profile. Do you want to convert this NAM file to a GP-200 SnapTone .CLO (VTSI 8840 bytes) via the integrated NamToClo bridge?", "Tu GP-200 está en perfil Stock. ¿Deseas convertir este archivo NAM a SnapTone .CLO (VTSI 8840 bytes) con el puente integrado NamToClo?"), "NamToClo", MessageBoxButton.YesNo, MessageBoxImage.Question);
-                if (ask == MessageBoxResult.Yes)
-                {
-                    status.Text = T("Converting NAM to CLO…", "Convirtiendo NAM a CLO…");
-                    var conv = await NamToCloBridgeService.ConvertAsync(file.Text);
-                    if (conv.Success && conv.CloPath != null)
-                    {
-                        status.Text = T("Converted to CLO successfully. Opening SnapTone loader…", "Convertido a CLO con éxito. Abriendo cargador SnapTone…");
-                        var snapWindow = new SnapToneImportWindow(conv.CloPath) { Owner = this.Owner };
-                        snapWindow.ShowDialog();
-                        Close();
-                        return;
-                    }
-                    status.Text = conv.Message;
-                    UiDialogs.Show(this, conv.Message, "NamToClo");
-                }
-            }
-        });
-        actions.Children.Add(tone3000Btn);
 
         var injectAmpBtn = Add(T("⚡ Inyectar en AMP", "⚡ Inyectar en AMP"), () =>
         {

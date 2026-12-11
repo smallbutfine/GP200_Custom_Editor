@@ -25,7 +25,7 @@ public sealed class IrWindow:Window
         var grid=new Grid{Margin=new Thickness(20)};grid.ColumnDefinitions.Add(new(){Width=new GridLength(300)});grid.ColumnDefinitions.Add(new());grid.Children.Add(list);Grid.SetColumn(actions,1);grid.Children.Add(actions);
         actions.Children.Add(new TextBlock{Text=UiText.T("20 slots User IR · 1024 muestras"),FontSize=16,Foreground=DarkUiTheme.AuraTextMainBrush});
         Add(UiText.T("Leer banco IR"),Refresh);actions.Children.Add(new TextBlock{Text=UiText.T("Nombre (ASCII, máximo 16)"),Margin=new Thickness(0,15,0,0),Foreground=DarkUiTheme.AuraTextMutedBrush});actions.Children.Add(name);
-        Add(UiText.T("Renombrar slot"),Rename);Add(UiText.T("Importar WAV al slot…"),Import);Add(UiText.Language=="es"?"Explorar TONE3000…":"Browse TONE3000…",BrowseTone3000);Add(UiText.T("Eliminar contenido del slot…"),Delete);
+        Add(UiText.T("Renombrar slot"),Rename);Add(UiText.T("Importar WAV al slot…"),Import);Add(UiText.T("Eliminar contenido del slot…"),Delete);
         actions.Children.Add(new TextBlock{Text=UiText.T("WAV mono o estéreo · PCM16/24/32 o float32. En estéreo se usa el canal izquierdo. Remuestreo a 44100 Hz y recorte a 1024 muestras. Las operaciones escriben el banco IR del equipo."),TextWrapping=TextWrapping.Wrap,Margin=new Thickness(0,12,0,0),Foreground=DarkUiTheme.AuraTextMutedBrush});actions.Children.Add(status);
         list.SelectionChanged+=(_,_)=>{if(list.SelectedItem is IrSlot slot)name.Text=slot.Name;};
         Closing+=(_,e)=>{if(busy)e.Cancel=true;};
@@ -65,22 +65,10 @@ public sealed class IrWindow:Window
     }
     async Task Import()
     {
-        var slot=Selected();var dialog=new OpenFileDialog{Filter=UiText.Filter("Impulso WAV|*.wav"),CheckFileExists=true};if(System.IO.Directory.Exists(Tone3000Service.LibraryFolder))dialog.InitialDirectory=Tone3000Service.LibraryFolder;if(dialog.ShowDialog(this)!=true)return;
-        await ImportFromFile(dialog.FileName);
-    }
-    async Task BrowseTone3000()
-    {
-        var picked=await Tone3000Dialogs.PickToneAsync(this,"cab","ir",msg=>status.Text=msg);
-        if(picked==null)return;
-        name.Text=picked.Value.Model.Name;
-        await ImportFromFile(picked.Value.Path);
-    }
-    async Task ImportFromFile(string wavPath)
-    {
-        var slot=Selected();
+        var slot=Selected();var dialog=new OpenFileDialog{Filter=UiText.Filter("Impulso WAV|*.wav"),CheckFileExists=true};if(dialog.ShowDialog(this)!=true)return;
         // Explicit product policy shown above and in the overwrite dialog:
         // select left rather than reproduce native PCM24 stereo interleaving.
-        name.Text=IrService.CanonicalName(name.Text);var import=IrService.ReadWav(wavPath,slot.Index,name.Text,useLeftChannelForStereo24:true);
+        name.Text=IrService.CanonicalName(name.Text);var import=IrService.ReadWav(dialog.FileName,slot.Index,name.Text,useLeftChannelForStereo24:true);
         string channelNote=import.SourceChannels==2?(UiText.Language=="es"?"Se usará el canal izquierdo.\n":"The left channel will be used.\n"):"";
         string importPrompt=UiText.Language=="es"
             ? $"Importar «{name.Text}» en USER IR {slot.Index+1}?\nSe conservarán {import.RetainedFrames} muestras y se descartarán {import.DiscardedFrames}.\n{channelNote}Se sobrescribirá el contenido del slot."

@@ -283,24 +283,6 @@ public static class QaHarness
             Report("Mod Capability Scanner", false, ex.Message);
         }
 
-        // Suite 6b: Tone3000 OAuth PKCE & Authorize URL (offline, no network)
-        try
-        {
-            var (verifier, challenge) = Tone3000Service.GeneratePkce();
-            string state = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16));
-            string url = Tone3000Service.BuildAuthorizeUrl(challenge, state, "amp_amp-cab", "nam");
-            bool pkcePass = verifier.Length >= 43 && challenge.Length == 43 && challenge != verifier
-                && url.Contains("prompt=select_tone") && url.Contains("gears=amp_amp-cab") && url.Contains("format=nam")
-                && url.Contains("code_challenge_method=S256") && url.Contains("state=" + state)
-                && url.Contains("client_id=" + Tone3000Service.ClientId);
-            Report("Tone3000 OAuth PKCE & Authorize URL", pkcePass,
-                $"PKCE verifier/challenge generated (challenge {challenge.Length} chars). Authorize URL targets select_tone with gear/format filters.");
-        }
-        catch (Exception ex)
-        {
-            Report("Tone3000 OAuth PKCE & Authorize URL", false, ex.Message);
-        }
-
         // Suite 7: AI Preset Generation for All 4 Modes (Offline Verification)
         try
         {
