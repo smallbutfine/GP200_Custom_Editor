@@ -31,11 +31,14 @@ public sealed partial class EditorWindow
                     group.Children.Add(slider);summary.Children.Add(group);
                 }
                 presetSummary.Content=summary;
-                var info=new StackPanel();info.Children.Add(Text(UiText.T("EDIT INFO"),12,FontWeights.SemiBold,Muted));
-                workspaceName=new TextBox{MaxLength=16,Tag="preset-name"};info.Children.Add(Text(UiText.T("Nombre"),12));info.Children.Add(workspaceName);
-                workspaceAuthor=new TextBox{MaxLength=16};workspaceNotes=new TextBox{MaxLength=40};
-                info.Children.Add(Text(UiText.T("Autor"),12));info.Children.Add(workspaceAuthor);
-                workspaceStyle=new ComboBox();info.Children.Add(Text(UiText.T("Estilo"),12));info.Children.Add(workspaceStyle);info.Children.Add(Text(UiText.T("Notas"),12));info.Children.Add(workspaceNotes);
+                var info=new StackPanel();
+                var editTitle=Text(UiText.T("EDIT INFO"),11,FontWeights.SemiBold,Muted);editTitle.Margin=new Thickness(0,0,0,4);info.Children.Add(editTitle);
+                workspaceName=new TextBox{MaxLength=16,Tag="preset-name",FontSize=12,Padding=new Thickness(6,1,6,1),Height=22};
+                workspaceAuthor=new TextBox{MaxLength=16,FontSize=12,Padding=new Thickness(6,1,6,1),Height=22};
+                workspaceNotes=new TextBox{MaxLength=40,FontSize=12,Padding=new Thickness(6,1,6,1),Height=22};
+                workspaceStyle=new ComboBox{Height=30,MinHeight=30,FontSize=13};
+                void AddRow(string label,Control control){var row=new Grid{Margin=new Thickness(0,0,0,3)};row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(52)});row.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star)});var lab=Text(UiText.T(label),11);lab.VerticalAlignment=VerticalAlignment.Center;Grid.SetColumn(lab,0);row.Children.Add(lab);Grid.SetColumn(control,1);row.Children.Add(control);info.Children.Add(row);}
+                AddRow("Nombre",workspaceName);AddRow("Autor",workspaceAuthor);AddRow("Estilo",workspaceStyle);AddRow("Notas",workspaceNotes);
                 commitPresetName=()=>Edit(d=>d.SetGeneral(workspaceName.Text,d.Volume,d.Tempo));
                 AutoText(workspaceName,()=>commitPresetName(),true,()=>workspaceRefreshing);
                 AutoText(workspaceAuthor,()=>Edit(d=>d.SetMetadata(workspaceAuthor.Text,d.Notes)),true,()=>workspaceRefreshing);

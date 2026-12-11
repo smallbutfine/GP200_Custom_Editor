@@ -11,7 +11,6 @@ namespace Gp200.Replica;
 public sealed class AuraWindowHeaderBar : Border
 {
     private readonly Window _targetWindow;
-    private readonly UIElement? _scalableRoot;
     private readonly TextBlock _titleBlock = new()
     {
         FontSize = 14,
@@ -52,7 +51,6 @@ public sealed class AuraWindowHeaderBar : Border
     public AuraWindowHeaderBar(Window targetWindow, string title, UIElement? scalableRoot = null, string? subtitle = null)
     {
         _targetWindow = targetWindow;
-        _scalableRoot = scalableRoot;
         Title = title;
         if (!string.IsNullOrEmpty(subtitle))
             StatusText = subtitle;
@@ -181,9 +179,11 @@ public sealed class AuraWindowHeaderBar : Border
 
         Child = dock;
 
-        // Initialize scale from user preferences
+        // Initialize scale from user preferences once the window content exists.
+        // Scaling is applied once, to the window content root, by ApplyWindowScale;
+        // the scalableRoot argument is retained for call-site compatibility only.
         UpdateScaleDisplay();
-        ApplyCurrentScale();
+        _targetWindow.Loaded+=(_,_)=>ApplyCurrentScale();
     }
 
     private void AdjustZoom(int delta)
@@ -207,25 +207,6 @@ public sealed class AuraWindowHeaderBar : Border
     private void ApplyCurrentScale()
     {
         int scale = AppPreferences.Load().ScalePercent;
-        double factor = scale / 100.0;
-        var transform = new ScaleTransform(factor, factor);
-
-        if (_scalableRoot is FrameworkElement fe)
-        {
-            fe.LayoutTransform = transform;
-        }
-        else if (_scalableRoot != null)
-        {
-            _scalableRoot.RenderTransform = transform;
-        }
-        else if (_targetWindow.Content is FrameworkElement rootElement)
-        {
-            // If header is part of target window content, transform the interior child if possible
-            if (rootElement is DockPanel or Grid or StackPanel or Border)
-            {
-                // root element transform
-                rootElement.LayoutTransform = transform;
-            }
-        }
+        EditorWindow.ApplyWindowScale(_targetWindow, scale / 100.0);
     }
 }

@@ -287,6 +287,54 @@ public sealed partial class EditorWindow
     {
         StyleDialog(this);
     }
+    internal static FrameworkElement? ScalableContent(Window window)
+    {
+        var content=window.Content;
+        if(content is ScrollViewer scroll)content=scroll.Content;
+        return content as FrameworkElement;
+    }
+    // Single interface-scale mechanism for every window: the content root gets one
+    // LayoutTransform and an explicit size of window/scale, so the scaled content
+    // exactly fills the window at any zoom (no empty space, no spurious scrollbars,
+    // no compounding transforms from nested header bars).
+    internal static void ApplyWindowScale(Window window,double scale)
+    {
+        scale=Math.Clamp(scale,0.75,1.50);
+        if(ScalableContent(window) is not FrameworkElement element)return;
+        element.LayoutTransform=new ScaleTransform(scale,scale);
+        double width=window.ActualWidth>0?window.ActualWidth:window.Width;
+        double height=window.ActualHeight>0?window.ActualHeight:window.Height;
+        if(width<=0||height<=0||double.IsNaN(width)||double.IsNaN(height))return;
+        // Prefer the actual client area over estimating the non-client frame; an
+        // under-estimate here pushes the bottom row under the frame. The content's
+        // visual parent is the window ContentPresenter (or the scroll viewport in
+        // wrapped dialogs); element.Parent is the logical parent (the Window), and
+        // a blind visual-tree search can find an unrelated small presenter.
+        double availWidth=0,availHeight=0;
+        for(DependencyObject? node=VisualTreeHelper.GetParent(element);node!=null;node=VisualTreeHelper.GetParent(node))
+        {
+            if(node is ContentPresenter or ScrollContentPresenter or ScrollViewer&&node is FrameworkElement fe&&fe.ActualWidth>50&&fe.ActualHeight>50){availWidth=fe.ActualWidth;availHeight=fe.ActualHeight;break;}
+            if(node is Window)break;
+        }
+        if(availWidth<=0)availWidth=width-(window.WindowStyle==WindowStyle.None?0:SystemParameters.ResizeFrameVerticalBorderWidth*2);
+        if(availHeight<=0)availHeight=height-(window.WindowStyle==WindowStyle.None?0:SystemParameters.WindowCaptionHeight+SystemParameters.ResizeFrameHorizontalBorderHeight*2);
+        element.Width=Math.Max(0,availWidth/scale-element.Margin.Left-element.Margin.Right);
+        element.Height=Math.Max(0,availHeight/scale-element.Margin.Top-element.Margin.Bottom);
+    }
+    void FitScaledMainWindow()
+    {
+        ApplyWindowScale(this,currentScale);
+        if(ScalableContent(this) is not FrameworkElement rootElement)return;
+        // Panel overflow must clip at the details bounds instead of painting over the status row.
+        details.ClipToBounds=true;
+        double designHeight=rootElement.Height;
+        if(designHeight>0&&details.RowDefinitions.Count>=3)
+        {
+            double minRow=Math.Clamp(designHeight*0.24,90,220);
+            details.RowDefinitions[0].MinHeight=minRow;
+            details.RowDefinitions[2].MinHeight=minRow;
+        }
+    }
     internal static void StyleDialog(Window window,bool wrapContent=true)
     {
         DarkUiTheme.Apply(window);
@@ -297,8 +345,8 @@ public sealed partial class EditorWindow
         {
             double scale=AppPreferences.Load().ScalePercent/100.0;
             if(window.Content is not UIElement content)return;
-            if(Math.Abs(scale-1.0)>0.001&&content is FrameworkElement element)
-                element.LayoutTransform=new ScaleTransform(scale,scale);
+            ApplyWindowScale(window,scale);
+            window.SizeChanged+=(_,_)=>ApplyWindowScale(window,AppPreferences.Load().ScalePercent/100.0);
             if(!wrapContent)
             {
                 if(window.SizeToContent!=SizeToContent.Manual)
@@ -354,7 +402,15 @@ public sealed partial class EditorWindow
                 }
                 if(scroll.ScrollableHeight > 0)
                 {
-                    scroll.ScrollToVerticalOffset(Math.Clamp(scroll.VerticalOffset - e.Delta/120.0*60, 0, scroll.ScrollableHeight));
+                    if(scroll.CanContentScroll)
+                    {
+                        // Item-based scrollers (preset/algorithm lists) measure offset in items:
+                        // scroll 4 lines per wheel notch instead of 60 items.
+                        double lines=-(e.Delta/120.0)*4;
+                        scroll.ScrollToVerticalOffset(Math.Clamp(scroll.VerticalOffset+lines,0,scroll.ScrollableHeight));
+                    }
+                    else
+                        scroll.ScrollToVerticalOffset(Math.Clamp(scroll.VerticalOffset - e.Delta/120.0*60, 0, scroll.ScrollableHeight));
                     e.Handled = true;
                     return;
                 }

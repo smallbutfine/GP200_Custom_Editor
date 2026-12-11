@@ -159,7 +159,10 @@ public static class ReadOnlyMidi
             {
                 var exact = devs.FirstOrDefault(d => string.Equals(d.name, preferred, StringComparison.OrdinalIgnoreCase));
                 if (exact.name != null) return exact;
-                var partial = devs.FirstOrDefault(d => d.name.IndexOf(preferred, StringComparison.OrdinalIgnoreCase) >= 0);
+                // Partial match: prefer the main endpoint over the Subdevice when the saved
+                // preference is a substring (e.g. "GP-200") matching both names.
+                var partial = devs.FirstOrDefault(d => d.name.IndexOf(preferred, StringComparison.OrdinalIgnoreCase) >= 0 && d.name.IndexOf("Subdevice", StringComparison.OrdinalIgnoreCase) < 0);
+                if (partial.name == null) partial = devs.FirstOrDefault(d => d.name.IndexOf(preferred, StringComparison.OrdinalIgnoreCase) >= 0);
                 if (partial.name != null) return partial;
             }
         }
@@ -187,7 +190,7 @@ public static class ReadOnlyMidi
         return devs[0];
     }
 
-    static uint OpenMidiInWithRetry(out IntPtr handle, uint id, Callback callback, UIntPtr instance, uint flags, int maxAttempts = 5)
+    static uint OpenMidiInWithRetry(out IntPtr handle, uint id, Callback callback, UIntPtr instance, uint flags, int maxAttempts = 20)
     {
         uint res = 0;
         handle = IntPtr.Zero;
@@ -432,7 +435,7 @@ public static class ReadOnlyMidi
         byte[][] frames=received.ToArray();
         string transmitted=string.Join(UiText.T(" "),(fragments??new[]{request}).Select(Convert.ToHexString));
         if(edit)return new(query,slot,transmitted,frames.Select(Convert.ToHexString).ToArray(),[],0,cleanup);
-        var selected=CompletedMessages(frames).LastOrDefault(message=>match==null||match(Protocol.Records(Protocol.Reassemble(message))))??throw new IOException(UiText.T("No llegó la respuesta esperada de GP-200."));
+        var selected=CompletedMessages(frames).LastOrDefault(message=>match==null||match(Protocol.Records(Protocol.Reassemble(message))))??throw new IOException(frames.Length==0?(UiText.Language=="es"?"El GP-200 no respondió al mensaje del editor. Comprueba el modo USB del pedal (Audio/USB no responde al editor; usa MIDI/editor), el cable USB y la alimentación.":"The GP-200 did not respond to the editor message at all. Check the pedal USB mode (Audio/USB mode does not answer the editor; use MIDI/editor mode), the USB cable and power."):UiText.T("No llegó la respuesta esperada de GP-200."));
         byte[] payload=Protocol.Reassemble(selected);
         var records=Protocol.Records(payload);
         if(generic)return new(query,slot,transmitted,frames.Select(Convert.ToHexString).ToArray(),records,payload.Length,cleanup);

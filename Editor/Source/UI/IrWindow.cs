@@ -69,7 +69,11 @@ public sealed class IrWindow:Window
         // Explicit product policy shown above and in the overwrite dialog:
         // select left rather than reproduce native PCM24 stereo interleaving.
         name.Text=IrService.CanonicalName(name.Text);var import=IrService.ReadWav(dialog.FileName,slot.Index,name.Text,useLeftChannelForStereo24:true);
-        if(UiDialogs.Show(this,UiText.T($"Importar «{name.Text}» en USER IR {slot.Index+1}?\nSe conservarán {import.RetainedFrames} muestras y se descartarán {import.DiscardedFrames}.\n{(import.SourceChannels==2?UiText.T("Se usará el canal izquierdo.\n"):"")}Se sobrescribirá el contenido del slot."),UiText.T("Importar IR"),MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
+        string channelNote=import.SourceChannels==2?(UiText.Language=="es"?"Se usará el canal izquierdo.\n":"The left channel will be used.\n"):"";
+        string importPrompt=UiText.Language=="es"
+            ? $"Importar «{name.Text}» en USER IR {slot.Index+1}?\nSe conservarán {import.RetainedFrames} muestras y se descartarán {import.DiscardedFrames}.\n{channelNote}Se sobrescribirá el contenido del slot."
+            : $"Import \"{name.Text}\" into USER IR {slot.Index+1}?\n{import.RetainedFrames} samples will be kept and {import.DiscardedFrames} discarded.\n{channelNote}The slot content will be overwritten.";
+        if(UiDialogs.Show(this,importPrompt,UiText.Language=="es"?"Importar IR":"Import IR",MessageBoxButton.OKCancel)!=MessageBoxResult.OK)return;
         string expected=name.Text;await send(import.Record);_=await IrService.ConfirmImportAsync(readState,slot.Index,expected);await Refresh();
         status.Text=UiText.T("El catálogo refleja el IR importado. La comprobación de audio requiere escuchar el equipo; no se dispone de lectura de las muestras IR.");
     }

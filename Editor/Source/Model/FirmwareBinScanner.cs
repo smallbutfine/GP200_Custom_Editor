@@ -73,17 +73,17 @@ public static class FirmwareBinScanner
             fileName.Contains("Custom", StringComparison.OrdinalIgnoreCase))
         {
             modVersion = "Custom 0.8.3 + Fix4 Patch (MX42 Enhanced)";
-            unlockedFeatures.Add("32 Slots de Modelos NAM A2 Lite (48 kHz)");
-            unlockedFeatures.Add("Modo Scenes (A/B/C/D) con transiciones sin corte");
-            unlockedFeatures.Add("Dual Signal Chain (Ruteo Paralelo A/B)");
-            unlockedFeatures.Add("Soporte para 2 bloques NAM concurrentes");
-            unlockedFeatures.Add("Matriz de Footswitch CTRL 8x11 extendida");
+            unlockedFeatures.Add(UiText.T("32 Slots de Modelos NAM A2 Lite (48 kHz)"));
+            unlockedFeatures.Add(UiText.T("Modo Scenes (A/B/C/D) con transiciones sin corte"));
+            unlockedFeatures.Add(UiText.T("Dual Signal Chain (Ruteo Paralelo A/B)"));
+            unlockedFeatures.Add(UiText.T("Soporte para 2 bloques NAM concurrentes"));
+            unlockedFeatures.Add(UiText.T("Matriz de Footswitch CTRL 8x11 extendida"));
         }
         else
         {
-            unlockedFeatures.Add("Firmware estándar Valeton GP-200");
-            unlockedFeatures.Add("Compatibilidad con SnapTone .CLO (VTSI 8840 bytes)");
-            unlockedFeatures.Add("Carga de Respuestas de Impulso IR 44.1/48 kHz");
+            unlockedFeatures.Add(UiText.T("Firmware estándar Valeton GP-200"));
+            unlockedFeatures.Add(UiText.T("Compatibilidad con SnapTone .CLO (VTSI 8840 bytes)"));
+            unlockedFeatures.Add(UiText.T("Carga de Respuestas de Impulso IR 44.1/48 kHz"));
         }
 
         // 3. Extracción de Nombres de los 32 Slots NAM desde el binario
@@ -99,7 +99,7 @@ public static class FirmwareBinScanner
                     namSlots[i] = $"NAM {i + 1:00} · {slotName}";
                 }
             }
-            unlockedFeatures.Add("✓ Catálogo de 32 nombres NAM extraído directamente del archivo .BIN");
+            unlockedFeatures.Add(UiText.T("✓ Catálogo de 32 nombres NAM extraído directamente del archivo .BIN"));
         }
         else
         {
@@ -110,7 +110,7 @@ public static class FirmwareBinScanner
                 {
                     namSlots[i] = $"NAM {i + 1:00} · {foundNames[i]}";
                 }
-                unlockedFeatures.Add($"✓ {foundNames.Count} nombres de modelos identificados en el binario");
+                unlockedFeatures.Add(UiText.T($"✓ {foundNames.Count} nombres de modelos identificados en el binario"));
             }
         }
 
@@ -151,7 +151,7 @@ public static class FirmwareBinScanner
         IReadOnlyList<(int slot, string name, byte[] cloData)> customSlots)
     {
         if (baseBinData.Length < 1024)
-            throw new InvalidDataException("El binario base es inválido o demasiado pequeño.");
+            throw new InvalidDataException(UiText.T("El binario base es inválido o demasiado pequeño."));
 
         byte[] patched = (byte[])baseBinData.Clone();
 

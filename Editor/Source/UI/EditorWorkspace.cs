@@ -21,6 +21,9 @@ public sealed partial class EditorWindow
     string copiedPresetLabel="";
     LibraryEntry? menuTarget;
     LibraryEntry? pressedDevicePreset;
+    bool selectingDevicePreset;
+    readonly System.Windows.Threading.DispatcherTimer presetSwitchTimer=new(){Interval=TimeSpan.FromMilliseconds(350)};
+    LibraryEntry? pendingPresetSwitch;
     async void CopyWorkspacePreset(LibraryEntry? source)
     {
         if(source==null||liveBusy||livePump||loadingLibrary)return;
@@ -71,7 +74,12 @@ public sealed partial class EditorWindow
     {
         var panel=new DockPanel{Background=PanelBrush,LastChildFill=true};
         DarkUiTheme.ApplyToElement(panel);
-        var top=new StackPanel{Margin=new Thickness(12)};DockPanel.SetDock(top,Dock.Top);panel.Children.Add(top);
+        var top=new StackPanel{Margin=new Thickness(12)};
+        // Cap the top section so the preset list always keeps usable height; the section
+        // scrolls internally when the sidebar is short instead of starving the list to 0.
+        var topScroll=new ScrollViewer{Content=top,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Disabled,MaxHeight=320};
+        DockPanel.SetDock(topScroll,Dock.Top);panel.Children.Add(topScroll);
+        panel.SizeChanged+=(_,_)=>{if(panel.ActualHeight>0){topScroll.MaxHeight=Math.Clamp(panel.ActualHeight*0.38,150,320);metadataHost.MaxHeight=Math.Clamp(panel.ActualHeight*0.30,110,200);}};
         top.Children.Add(Text(UiText.T("PRESETS"),15,FontWeights.SemiBold));top.Children.Add(librarySource);top.Children.Add(bankChoice);
         librarySource.SelectionChanged+=(_,_)=>
         {
@@ -79,7 +87,7 @@ public sealed partial class EditorWindow
             RefreshLibrary();
             if(librarySource.SelectedIndex==1&&entries.Count(entry=>entry.DeviceSlot.HasValue)<256)
             {
-                if(live!=null&&!liveBusy&&!livePump&&!loadingLibrary)_=LoadDeviceLibrary();
+                if(live!=null&&!loadingLibrary)_=LoadDeviceLibrary();
                 else if(live==null)status.Text=UiText.T("Connect the GP-200 to read the device preset bank.");
             }
         };
@@ -123,8 +131,8 @@ public sealed partial class EditorWindow
         actions.Children.Add(Button(UiText.Language=="es"?"Ajuste masivo…":"Bulk Apply…",OpenBulkApplyDialog));
         top.Children.Add(actions);
         foreach(var action in actions.Children.OfType<Button>()){action.Padding=new Thickness(8,7,8,7);action.Margin=new Thickness(0,0,5,5);action.FontSize=11;}
-        metadataHost.Margin=new Thickness(12);DockPanel.SetDock(metadataHost,Dock.Bottom);panel.Children.Add(metadataHost);
-        library.Background=PanelBrush;library.Foreground=TextBrush;library.BorderThickness=new Thickness(0);library.Padding=new Thickness(8);library.SelectionMode=SelectionMode.Extended;library.SelectionChanged+=(_,_)=>SelectEntry();
+        metadataHost.Margin=new Thickness(12);metadataHost.MaxHeight=140;DockPanel.SetDock(metadataHost,Dock.Bottom);panel.Children.Add(metadataHost);
+        library.Background=PanelBrush;library.Foreground=TextBrush;library.BorderThickness=new Thickness(0);library.Padding=new Thickness(8);library.MinHeight=100;library.SelectionMode=SelectionMode.Extended;library.SelectionChanged+=(_,_)=>SelectEntry();
         var presetMenu=DarkContextMenu(this);
         var copy=new MenuItem{Header=UiText.T("Copiar preset")};var paste=new MenuItem{Header=UiText.T("Pegar preset aquí…")};var rename=new MenuItem{Header=UiText.T("Renombrar")};
         var duplicate=new MenuItem{Header=UiText.T("Duplicate as local copy…")};
@@ -170,10 +178,15 @@ public sealed partial class EditorWindow
         library.PreviewMouseLeftButtonDown+=(_,e)=>
         {
             pressedDevicePreset=null;
-            if(ItemsControl.ContainerFromElement(library,e.OriginalSource as DependencyObject) is ListBoxItem item&&item.Content is LibraryEntry selected&&selected.DeviceSlot.HasValue)
+            if(ItemsControl.ContainerFromElement(library,e.OriginalSource as DependencyObject) is ListBoxItem item&&item.Content is LibraryEntry selected)
             {
-                if((System.Windows.Input.Keyboard.Modifiers&(System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift))!=0)return;
-                pressedDevicePreset=selected;library.CaptureMouse();e.Handled=true;
+                // Keep keyboard focus on the list so arrow-key browsing works after clicking
+                // (marking the device-preset click handled below would otherwise prevent it).
+                item.Focus();
+                if(selected.DeviceSlot.HasValue&&(System.Windows.Input.Keyboard.Modifiers&(System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift))==0)
+                {
+                    pressedDevicePreset=selected;library.CaptureMouse();e.Handled=true;
+                }
             }
         };
         library.PreviewMouseLeftButtonUp+=(_,e)=>
@@ -184,11 +197,20 @@ public sealed partial class EditorWindow
         library.LostMouseCapture+=(_,_)=>pressedDevicePreset=null;
         library.PreviewKeyDown+=(_,e)=>
         {
-            if(librarySource.SelectedIndex!=1||e.Key is not (System.Windows.Input.Key.Up or System.Windows.Input.Key.Down or System.Windows.Input.Key.Enter))return;
+            // Arrows keep default ListBox behavior (highlight moves instantly); SelectEntry
+            // debounces the actual pedal switch until browsing pauses. Enter switches now.
+            if(librarySource.SelectedIndex!=1||e.Key!=System.Windows.Input.Key.Enter)return;
             e.Handled=true;if(liveBusy||livePump||loadingLibrary)return;
-            var rows=library.Items.Cast<LibraryEntry>().ToArray();int at=Array.IndexOf(rows,current);
-            if(e.Key!=System.Windows.Input.Key.Enter)at+=e.Key==System.Windows.Input.Key.Down?1:-1;
-            if(at>=0&&at<rows.Length)_=SelectDevicePreset(rows[at]);
+            if(library.SelectedItem is LibraryEntry selected&&selected.DeviceSlot.HasValue){presetSwitchTimer.Stop();pendingPresetSwitch=null;_=SelectDevicePreset(selected);}
+        };
+        presetSwitchTimer.Tick+=(_,_)=>
+        {
+            presetSwitchTimer.Stop();
+            var pending=pendingPresetSwitch;
+            if(pending==null)return;
+            if(liveBusy||livePump||loadingLibrary||devicePanelOpen){presetSwitchTimer.Start();return;}
+            pendingPresetSwitch=null;
+            if(library.SelectedItems.Count==1&&(ReferenceEquals(library.SelectedItem,pending)||ReferenceEquals(library.SelectedItem,current)))_=SelectDevicePreset(pending);
         };
         RefreshCollectionChoices();
         panel.Children.Add(library);return panel;
@@ -477,20 +499,43 @@ public sealed partial class EditorWindow
             librarySource.SelectedIndex=1;RefreshLibrary();Render();status.Text=UiText.T("Biblioteca GP-200 cargada · 64 bancos / 256 presets.");
         }finally{loadingLibrary=false;}
     }
+    void FocusLibrarySelection()
+    {
+        if(library.SelectedItem is not LibraryEntry selected)return;
+        if(library.ItemContainerGenerator.ContainerFromItem(selected) is FrameworkElement container)container.Focus();
+        else library.Focus();
+    }
     async Task SelectDevicePreset(LibraryEntry selected)
     {
-        if(liveBusy||livePump||loadingLibrary){RefreshLibrary();return;}
-        if(live==null){status.Text=UiText.T("Conecta la GP-200 para seleccionar esta posición.");RefreshLibrary();return;}
+        presetSwitchTimer.Stop();pendingPresetSwitch=null;
+        // Deliberate-switch entry point (plain click release on the item, arrow/Enter keys,
+        // or a single-selection change that bypassed those paths). Mere browsing/multi-selection
+        // never reaches here. The pedal only switches after a successful select + readback;
+        // until then the previous preset stays current and the highlight snaps back on failure.
+        if(liveBusy||livePump||loadingLibrary||selectingDevicePreset){status.Text=UiText.T("Espera a que termine la operación actual antes de cambiar de preset.");RefreshLibrary();return;}
         int requestedSlot=selected.DeviceSlot!.Value;
-        if(liveEntry?.DeviceSlot==requestedSlot){current=liveEntry;RefreshLibrary();Render();return;}
-        var previous=liveEntry;liveBusy=true;
+        if(live==null&&!AppPreferences.ProfileSelectionRequired&&ReadOnlyMidi.IsDeviceAvailable())
+        {
+            // Clicked a device preset while disconnected: connect first, then switch for real.
+            await ToggleLive(true);
+        }
+        if(live==null)
+        {
+            // Still not connected (pedal absent/unreachable): show the stored preset in the GUI
+            // so the click is never a silent no-op, but do not pretend the pedal changed.
+            current=selected;RefreshLibrary();Render();FocusLibrarySelection();
+            status.Text=UiText.T("GP-200 no conectada: se muestra el preset guardado en el editor, pero el pedal no cambia. Conecta la edición en vivo para cambiar de preset en el equipo.");
+            return;
+        }
+        if(liveEntry?.DeviceSlot==requestedSlot){current=liveEntry;RefreshLibrary();Render();FocusLibrarySelection();return;}
+        var previous=liveEntry;liveBusy=true;selectingDevicePreset=true;
         try
         {
             var service=new BankService();
             if(previous!=null&&previous.Dirty)
             {
                 var answer=UiDialogs.Show(this,UiText.T($"Guardar los cambios de {BankService.Position(previous.Document.Index)} antes de cambiar de preset?\nSí: guardar · No: descartar · Cancelar: permanecer."),UiText.T("Cambios sin guardar"),MessageBoxButton.YesNoCancel,MessageBoxImage.Question);
-                if(answer==MessageBoxResult.Cancel){current=previous;RefreshLibrary();return;}
+                if(answer==MessageBoxResult.Cancel){current=previous;RefreshLibrary();FocusLibrarySelection();return;}
                 if(answer==MessageBoxResult.Yes){var saved=await service.SaveActiveAsync(previous.Document.Index);previous.ConfirmSceneStore();previous.Original=saved.ToBytes();}
             }
             var actual=await service.SelectAsync(requestedSlot);
@@ -499,16 +544,16 @@ public sealed partial class EditorWindow
             var session=live!.ForSelectedPreset(actual);
             await session.RefreshExpressionStateAsync();
             if(session.Baseline.Index!=requestedSlot)throw new IOException(UiText.T($"Se solicitó {BankService.Position(requestedSlot)}, pero el equipo devolvió {BankService.Position(session.Baseline.Index)}. No se aplicará la respuesta a otra fila."));
-            live=session;selected.Document=live.Baseline;selected.EditingBaseline=live.Baseline.ToBytes();selected.Undo.Clear();selected.Redo.Clear();current=liveEntry=selected;RefreshLibrary();Render();status.Text=UiText.T("Preset activo · cambios directos, guardar es una acción separada.");
+            live=session;selected.Document=live.Baseline;selected.EditingBaseline=live.Baseline.ToBytes();selected.Undo.Clear();selected.Redo.Clear();current=liveEntry=selected;RefreshLibrary();Render();FocusLibrarySelection();status.Text=UiText.T("Preset activo · cambios directos, guardar es una acción separada.");
         }
-        catch(Exception e){status.Text=e.Message;RefreshLibrary();}
-        finally{liveBusy=false;}
+        catch(Exception e){status.Text=e.Message;RefreshLibrary();FocusLibrarySelection();}
+        finally{liveBusy=false;selectingDevicePreset=false;}
     }
     void NavigatePreset(int delta)
     {
         if(current==null)return;
-        if(current.DeviceSlot.HasValue){int slot=BankService.AdjacentSlot(current.DeviceSlot.Value,delta);var target=entries.FirstOrDefault(e=>e.DeviceSlot==slot);if(target!=null)_=SelectDevicePreset(target);}
-        else{var local=VisibleEntries().ToList();int index=local.IndexOf(current)+delta;if(index>=0&&index<local.Count)library.SelectedItem=local[index];}
+        if(current.DeviceSlot.HasValue){int slot=BankService.AdjacentSlot(current.DeviceSlot.Value,delta);var target=entries.FirstOrDefault(e=>e.DeviceSlot==slot);if(target!=null)_=SelectDevicePreset(target);else status.Text=UiText.Language=="es"?$"Preset {BankService.Position(slot)} no cargado en la biblioteca. Usa «Leer 256 presets» para cargarlo.":$"Preset {BankService.Position(slot)} is not loaded in the library. Use \"Read 256 presets\" to load it.";}
+        else{var local=VisibleEntries().ToList();int index=local.IndexOf(current)+delta;if(index>=0&&index<local.Count){library.SelectedItem=local[index];FocusLibrarySelection();}}
     }
     async Task ImportWorkspace()
     {

@@ -155,7 +155,7 @@ internal static class AiApiKeyResolver
 internal sealed class AiPresetGeneration
 {
     internal const string DefaultGeminiModel = "gemini-3.1-flash-lite";
-    static readonly HttpClient Http=new(){Timeout=TimeSpan.FromSeconds(90)};
+    static readonly HttpClient Http=new(){Timeout=TimeSpan.FromSeconds(300)};
     static readonly JsonSerializerOptions JsonOptions=new(){PropertyNameCaseInsensitive=true};
     readonly Catalog catalog;
 
@@ -166,7 +166,7 @@ internal sealed class AiPresetGeneration
         if (provider == AiProvider.LocalAi)
         {
             var localModels = new List<string>();
-            foreach (var url in new[] { "http://127.0.0", "http://127.0.0" })
+            foreach (var url in new[] { new UriBuilder("http", "localhost", 11434, "api/tags").Uri.ToString(), new UriBuilder("http", "127.0.0.1", 11434, "api/tags").Uri.ToString() })
             {
                 if (localModels.Count > 0) break;
                 try
@@ -210,7 +210,7 @@ internal sealed class AiPresetGeneration
             if (localModels.Count > 0)
                 return localModels.Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
 
-            return ["llama3.2", "mistral", "qwen2.5-coder", "deepseek-r1", "phi3"];
+            return Array.Empty<string>();
         }
 
         if(string.IsNullOrWhiteSpace(apiKey))
@@ -672,7 +672,11 @@ internal sealed class AiPresetGeneration
         if (provider == AiProvider.LocalAi)
         {
             HttpRequestException? lastEx = null;
-            string[] endpoints = ["http://localhost:11434/v1/chat/completions", "http://localhost:1234/v1/chat/completions"];
+            string[] endpoints = [
+                new UriBuilder("http", "127.0.0.1", 11434, "v1/chat/completions").Uri.ToString(),
+                new UriBuilder("http", "localhost", 11434, "v1/chat/completions").Uri.ToString(),
+                new UriBuilder("http", "127.0.0.1", 1234, "v1/chat/completions").Uri.ToString()
+            ];
             foreach (var url in endpoints)
             {
                 try
@@ -682,7 +686,6 @@ internal sealed class AiPresetGeneration
                     {
                         model,
                         temperature = 0.3,
-                        response_format = new { type = "json_object" },
                         messages = new[]
                         {
                             new { role = "system", content = "You are an expert audio engineer and guitar technician for the Valeton GP-200. Return valid JSON only matching the schema exactly." },
@@ -690,20 +693,21 @@ internal sealed class AiPresetGeneration
                         }
                     });
                     using var resp = await Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, token);
+                    string b = await resp.Content.ReadAsStringAsync(token);
                     if (resp.IsSuccessStatusCode)
                     {
-                        string b = await resp.Content.ReadAsStringAsync(token);
                         using var d = JsonDocument.Parse(b);
                         string t = d.RootElement.GetProperty("choices")[0].GetProperty("message").GetProperty("content").GetString() ?? "";
                         return new(t, []);
                     }
+                    lastEx = new HttpRequestException($"Local AI ({url}) returned {(int)resp.StatusCode}: {ProviderError(b)}", null, resp.StatusCode);
                 }
                 catch (HttpRequestException ex)
                 {
                     lastEx = ex;
                 }
             }
-            throw new HttpRequestException("No se pudo conectar con el servidor de IA local (Ollama en puerto 11434 o LM Studio en puerto 1234). Asegúrate de que Ollama o LM Studio esté iniciado en tu PC.", lastEx);
+            throw new HttpRequestException(UiText.Language == "es" ? "No se pudo conectar con el servidor de IA local (Ollama en puerto 11434 o LM Studio en puerto 1234). Asegúrate de que Ollama o LM Studio esté iniciado en tu PC." : "Could not connect to local AI server (Ollama on port 11434 or LM Studio on port 1234). Make sure Ollama or LM Studio is running on your PC.", lastEx);
         }
 
         using var request=provider switch

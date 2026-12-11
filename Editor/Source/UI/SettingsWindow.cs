@@ -166,6 +166,7 @@ public sealed partial class SettingsWindow:Window
             if(scale.SelectedIndex<0)return;
             double value=(75+scale.SelectedIndex*5)/100.0;
             ScaleChanged?.Invoke(value);
+            EditorWindow.ApplyWindowScale(this,value);
             status.Text=(UiText.Language=="es"?"Escala aplicada: ":UiText.Language=="pt"?"Escala aplicada: ":"Scale applied: ")+(75+scale.SelectedIndex*5)+" %.";
         };
         scaleRow.Children.Add(scale);uiPanel.Children.Add(scaleRow);

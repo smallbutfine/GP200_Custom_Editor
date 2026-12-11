@@ -72,7 +72,7 @@ public sealed class StageModeWindow : Window
             int newScale = Math.Max(75, p.ScalePercent - 10);
             (p with { ScalePercent = newScale }).Save();
             zoomText.Text = $"{newScale}%";
-            rootGrid.LayoutTransform = new ScaleTransform(newScale / 100.0, newScale / 100.0);
+            EditorWindow.ApplyWindowScale(this, newScale / 100.0);
         };
         zoomIn.Click += (_, _) =>
         {
@@ -80,7 +80,7 @@ public sealed class StageModeWindow : Window
             int newScale = Math.Min(150, p.ScalePercent + 10);
             (p with { ScalePercent = newScale }).Save();
             zoomText.Text = $"{newScale}%";
-            rootGrid.LayoutTransform = new ScaleTransform(newScale / 100.0, newScale / 100.0);
+            EditorWindow.ApplyWindowScale(this, newScale / 100.0);
         };
         zoomPanel.Children.Add(zoomOut);
         zoomPanel.Children.Add(zoomText);

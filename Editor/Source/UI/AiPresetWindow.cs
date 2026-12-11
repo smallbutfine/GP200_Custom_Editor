@@ -182,11 +182,20 @@ internal sealed class AiPresetWindow : Window
         Title = UiText.Language == "es" ? "GP-200 Studio · IA Studio, Inyección en Slots y Matriz CTRL" : "GP-200 Studio · AI Studio, Slot Injection & CTRL Matrix";
         WindowStyle = WindowStyle.SingleBorderWindow;
         ResizeMode = ResizeMode.CanResizeWithGrip;
-        Width = 1180;
-        Height = 780;
-        MinWidth = 980;
-        MinHeight = 640;
+        MinWidth = 860;
+        MinHeight = 520;
+        Width = Math.Min(1180, SystemParameters.WorkArea.Width - 24);
+        Height = Math.Min(780, SystemParameters.WorkArea.Height - 24);
         WindowStartupLocation = WindowStartupLocation.CenterScreen;
+        Loaded += (_, _) => Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Loaded, new Action(() =>
+        {
+            var wa = SystemParameters.WorkArea;
+            double w = ActualWidth > 0 ? ActualWidth : Width;
+            double h = ActualHeight > 0 ? ActualHeight : Height;
+            if (w <= 0 || h <= 0 || double.IsNaN(w) || double.IsNaN(h)) return;
+            Left = wa.Left + Math.Max(0, (wa.Width - w) / 2);
+            Top = wa.Top + Math.Max(0, (wa.Height - h) / 2);
+        }));
 
         // Init 256 slot combos
         for (int i = 0; i < 256; i++)
@@ -648,10 +657,10 @@ internal sealed class AiPresetWindow : Window
 
         // Quick Refine Chips
         var chips = new WrapPanel { Margin = new Thickness(0, 4, 0, 10) };
-        chips.Children.Add(RefineChip("Demasiada reverb, añade un flanger", "Demasiada reverb, reduce el mix y añade un flanger sutil"));
+        chips.Children.Add(RefineChip(UiText.Language == "es" ? "Demasiada reverb, añade un flanger" : "Too much reverb, add a flanger", UiText.Language == "es" ? "Demasiada reverb, reduce el mix y añade un flanger sutil" : "Too much reverb, reduce mix and add a subtle flanger"));
         chips.Children.Add(RefineChip("Falta ganancia y brillo", "Falta ganancia y el tono suena apagado en los agudos"));
-        chips.Children.Add(RefineChip("Añade delay corchea con punto", "Añade un delay en corchea con punto (dotted-eighth)"));
-        chips.Children.Add(RefineChip("Convertir a Dual Chain A/B", "Conviértelo en Dual Chain A/B con dos amplificadores complementarios"));
+        chips.Children.Add(RefineChip(UiText.Language == "es" ? "Añade delay corchea con punto" : "Add dotted-eighth delay", UiText.Language == "es" ? "Añade un delay en corchea con punto (dotted-eighth)" : "Add a dotted-eighth delay"));
+        chips.Children.Add(RefineChip(UiText.Language == "es" ? "Convertir a Dual Chain A/B" : "Convert to Dual Chain A/B", UiText.Language == "es" ? "Conviértelo en Dual Chain A/B con dos amplificadores complementarios" : "Convert to Dual Chain A/B with two complementary amps"));
         sp.Children.Add(chips);
 
         var btnRow = new WrapPanel();
@@ -711,7 +720,7 @@ internal sealed class AiPresetWindow : Window
     {
         var sp = new StackPanel { Margin = new Thickness(0, 10, 0, 0) };
         bool isConn = DeviceSession.Current.Connected;
-        pedalTabStatus.Text = isConn ? "● GP-200 Conectada vía USB" : "○ GP-200 Desconectada";
+        pedalTabStatus.Text = isConn ? (UiText.Language == "es" ? "● GP-200 Conectada vía USB" : "● GP-200 Connected via USB") : (UiText.Language == "es" ? "○ GP-200 Desconectada" : "○ GP-200 Disconnected");
         pedalTabStatus.Foreground = isConn ? BrushHex("#10B981") : BrushHex("#F59E0B");
         sp.Children.Add(pedalTabStatus);
 
@@ -1261,7 +1270,7 @@ internal sealed class AiPresetWindow : Window
                     UiText.Language == "es"
                         ? "Para usar OpenRouter necesitas tu clave API (comienza con 'sk-or-v1-...').\n\nPuedes obtenerla gratis en openrouter.ai o seleccionar 'IA Local (Ollama / LM Studio)' para generar presets sin ninguna clave."
                         : "OpenRouter requires an API key starting with 'sk-or-v1-...'.\n\nYou can get one at openrouter.ai or choose Local AI for keyless generation.",
-                    "Clave OpenRouter");
+                    UiText.Language == "es" ? "Clave OpenRouter" : "OpenRouter Key");
                 return;
             }
             UiDialogs.Show(this, UiText.Language == "es" ? "Por favor introduce tu clave API o configúrala en las opciones / variables de entorno." : "Please enter your API Key.", "API Key");
@@ -1312,7 +1321,7 @@ internal sealed class AiPresetWindow : Window
         activeRequest = request;
         aiRequestInProgress = true;
         UpdatePrimaryAiAction();
-        SetMyPresetsStatus("⏳ Conectando con IA real y diseñando presets...", "#38BDF8");
+        SetMyPresetsStatus(UiText.Language == "es" ? "⏳ Conectando con IA real y diseñando presets..." : "⏳ Connecting to AI and designing presets...", "#38BDF8");
         injectionStatus.Text = UiText.Language == "es" ? "Generando presets con IA real... Por favor espera." : "Generating presets with real AI...";
         injectionStatus.Foreground = BrushHex("#38BDF8");
 
@@ -1357,7 +1366,7 @@ internal sealed class AiPresetWindow : Window
             }
             else
             {
-                UiDialogs.Show(this, ex.Message, "Error IA");
+                UiDialogs.Show(this, ex.Message, UiText.Language == "es" ? "Error IA" : "AI Error");
             }
         }
         finally
@@ -1381,7 +1390,7 @@ internal sealed class AiPresetWindow : Window
         string? key = AiApiKeyResolver.ResolveKey(prov, apiKey.Password);
         if (prov != AiProvider.LocalAi && string.IsNullOrWhiteSpace(key))
         {
-            UiDialogs.Show(this, "Introduce tu clave API o selecciona IA Local.", "API Key");
+            UiDialogs.Show(this, UiText.Language == "es" ? "Introduce tu clave API o selecciona IA Local." : "Enter your API key or select Local AI.", "API Key");
             return;
         }
         if (!HasVerifiedProviderAccess(prov, key ?? ""))
@@ -1398,7 +1407,7 @@ internal sealed class AiPresetWindow : Window
         string desc = liveOptimize ? "Optimize this preset for live performance in a band mix." : refineRequestText.Text.Trim();
         if (!liveOptimize && string.IsNullOrWhiteSpace(desc))
         {
-            UiDialogs.Show(this, "Describe qué quieres cambiar en el preset.", "Refinar");
+            UiDialogs.Show(this, UiText.Language == "es" ? "Describe qué quieres cambiar en el preset." : "Describe what you want to change in the preset.", UiText.Language == "es" ? "Refinar" : "Refine");
             return;
         }
         var mode = liveOptimize ? AiPresetMode.OptimizeForLive : AiPresetMode.Refine;
@@ -1449,7 +1458,7 @@ internal sealed class AiPresetWindow : Window
             }
             else
             {
-                UiDialogs.Show(this, ex.Message, "Error IA");
+                UiDialogs.Show(this, ex.Message, UiText.Language == "es" ? "Error IA" : "AI Error");
             }
         }
         finally

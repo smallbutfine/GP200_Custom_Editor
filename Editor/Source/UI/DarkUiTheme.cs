@@ -189,7 +189,7 @@ public static class DarkUiTheme
                                           ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
                                           Margin="10,6,28,6"
                                           VerticalAlignment="Center"
-                                          HorizontalAlignment="Left">
+                                          HorizontalAlignment="Stretch">
                             <ContentPresenter.Resources>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="Foreground" Value="#F8FAFC"/>

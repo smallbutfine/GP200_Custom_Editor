@@ -69,6 +69,7 @@ public sealed partial class EditorWindow:Window
     bool polling=false;
     bool devicePolling;
     int consecutivePollFailures;
+    int consecutiveConnectFailures;
     const int MaxConsecutivePollFailures=3;
     bool deviceSnapshotUpdating;
     readonly DevicePollSchedule devicePollSchedule=new();
@@ -404,7 +405,7 @@ public sealed partial class EditorWindow:Window
         void ApplyScale(double scale)
         {
             currentScale=Math.Clamp(Math.Round(scale,2),0.75,1.50);
-            root.LayoutTransform=new ScaleTransform(currentScale,currentScale);
+            FitScaledMainWindow();
             try
             {
                 var preferences=AppPreferences.Load();
@@ -419,6 +420,7 @@ public sealed partial class EditorWindow:Window
         }
         applyInterfaceScale=ApplyScale;
         ApplyScale(AppPreferences.Load().ScalePercent/100.0);
+        SizeChanged+=(_,_)=>FitScaledMainWindow();
         PreviewMouseWheel+=(sender,e)=>
         {
             if((System.Windows.Input.Keyboard.Modifiers&System.Windows.Input.ModifierKeys.Control)!=0)
@@ -762,7 +764,24 @@ public sealed partial class EditorWindow:Window
         }
         finally{updating=false;}
     }
-    void SelectEntry(){if(updating)return;var selected=library.SelectedItem as LibraryEntry;if(selected==null)return;UpdateCollectionActions();if(selected.DeviceSlot.HasValue)return;current=selected;Render();}
+    void SelectEntry()
+    {
+        if(updating)return;
+        var selected=library.SelectedItem as LibraryEntry;if(selected==null)return;
+        UpdateCollectionActions();
+        if(selected.DeviceSlot.HasValue)
+        {
+            // Device presets: a plain selection change alone must not switch the pedal
+            // (browsing/multi-selection is for export/collections). Deliberate mouse clicks
+            // are intercepted earlier and call SelectDevicePreset immediately; this branch
+            // covers keyboard/accessibility/programmatic single-selection, debounced so
+            // browsing stays fluid and the pedal switches once browsing pauses.
+            if(library.SelectedItems.Count!=1||(System.Windows.Input.Keyboard.Modifiers&(System.Windows.Input.ModifierKeys.Control|System.Windows.Input.ModifierKeys.Shift))!=0)return;
+            if(selected==current&&selected==liveEntry)return;
+            pendingPresetSwitch=selected;presetSwitchTimer.Stop();presetSwitchTimer.Start();return;
+        }
+        current=selected;Render();
+    }
     void RenderEmpty(){title.Text=UiText.T("Un espacio para tu sonido");subtitle.Text=UiText.T("Abre tus presets para explorar bloques, parámetros y asignaciones.");tabs.Items.Clear();chain.Children.Clear();RenderChainControls();}
     void UpdatePresetHeading()
     {
@@ -926,10 +945,12 @@ public sealed partial class EditorWindow:Window
 
             var modelText=new FrameworkElementFactory(typeof(TextBlock));
             modelText.SetBinding(TextBlock.TextProperty,new System.Windows.Data.Binding("Name"));
-            modelText.SetValue(TextBlock.TextWrappingProperty,TextWrapping.Wrap);
+            modelText.SetValue(TextBlock.TextTrimmingProperty,TextTrimming.CharacterEllipsis);
+            modelText.SetValue(TextBlock.FontSizeProperty,10.0);
+            modelText.SetValue(TextBlock.VerticalAlignmentProperty,VerticalAlignment.Center);
             var availableAlgorithms=catalog.ForEffect(module,effect.Code);
             if(algorithm==null)availableAlgorithms=[displayAlgorithm,..availableAlgorithms];
-            var choices=new ComboBox{Tag=$"chain-model-{module}",ItemsSource=availableAlgorithms,ItemTemplate=new DataTemplate{VisualTree=modelText},SelectedItem=displayAlgorithm,Width=blockWidth,MinHeight=43,Margin=new Thickness(0,5,0,0),ToolTip=displayAlgorithm.Name,Cursor=System.Windows.Input.Cursors.Hand};
+            var choices=new ComboBox{Tag=$"chain-model-{module}",ItemsSource=availableAlgorithms,ItemTemplate=new DataTemplate{VisualTree=modelText},SelectedItem=displayAlgorithm,Width=blockWidth,Height=30,MinHeight=30,FontSize=10,Margin=new Thickness(0,5,0,0),ToolTip=displayAlgorithm.Name,Cursor=System.Windows.Input.Cursors.Hand};
             ToolTipService.SetShowOnDisabled(choices,true);
             choices.SelectionChanged+=(_,_)=>{if(ReferenceEquals(block.Parent,chain)&&choices.SelectedItem is AlgorithmInfo choice&&current!=null){selectedModule=module;algorithmFilter="";var editable=current==liveEntry&&desiredLive!=null?desiredLive:current.Document;if(editable.GetEffect(module).Code!=choice.Code)Guard(()=>Edit(d=>d.SetAlgorithm(module,choice)));if(!sliderGesture)Render();else renderQueued=true;}};block.Children.Add(choices);chain.Children.Add(block);
         }
@@ -1360,7 +1381,10 @@ public sealed partial class EditorWindow:Window
         status.Text=UiText.Language=="es"?"Conectando GP-200…":"Connecting GP-200…";
         try
         {
-            live=await LiveEditing.ConnectAsync();consecutivePollFailures=0;autoConnect=true;OpenSnapshot(live.Baseline);liveEntry=current;liveEntry!.Undo.Clear();liveEntry.Redo.Clear();
+            live=await LiveEditing.ConnectAsync();consecutivePollFailures=0;consecutiveConnectFailures=0;autoConnect=true;OpenSnapshot(live.Baseline);liveEntry=current;liveEntry!.Undo.Clear();liveEntry.Redo.Clear();
+            // OpenSnapshot switches the library source, but its load trigger is skipped while
+            // liveBusy is held here; kick off the background 256-preset load explicitly.
+            if(entries.Count(e=>e.DeviceSlot.HasValue)<256)_=LoadDeviceLibrary();
             Render();
             liveButton.Content=UiText.T("Desconectar edición en vivo");Title=UiText.T("GP200 Replica · GP-200 conectada");
             status.Text=UiText.Language=="es"?"● Conectado en vivo · GP-200 lista":"● Live connected · GP-200 ready";
@@ -1371,8 +1395,18 @@ public sealed partial class EditorWindow:Window
             live=null;liveEntry=null;status.Text=error.Message;
             if(!automatic)
             {
+                consecutiveConnectFailures=0;
                 string diag=ReadOnlyMidi.GetPedalDiagnosticDetails();
                 UiDialogs.Show(this,$"{error.Message}\n\n{diag}",UiText.T("Conexión GP-200"));
+            }
+            else if(++consecutiveConnectFailures>=5)
+            {
+                // Stop the silent retry loop: the pedal is enumerated over USB but does not
+                // answer editor SysEx. Manual reconnect stays available via the connection badge.
+                autoConnect=false;
+                string diag=ReadOnlyMidi.GetPedalDiagnosticDetails();
+                status.Text=UiText.Language=="es"?"GP-200 no responde. Pulsa Conectar para reintentar.":"GP-200 not responding. Click Connect to retry.";
+                UiDialogs.Show(this,$"{error.Message}\n\n{diag}\n\n{(UiText.Language=="es"?"El pedal aparece por USB pero no responde al protocolo del editor. Si el modo USB del pedal está en Audio/USB, cámbialo a MIDI/editor y reinicia el pedal: en modo Audio los puertos GP-200 no responden al protocolo del editor. Comprueba también el cable USB, la alimentación y que el editor oficial u otras aplicaciones no estén usando el GP-200. Si el editor oficial tampoco conecta en modo MIDI, el problema está en el pedal/USB, no en este editor.":"The pedal appears over USB but does not answer the editor protocol. If the pedal USB mode is set to Audio/USB, switch it to MIDI/editor mode and restart the pedal: in Audio mode the GP-200 ports do not answer the editor protocol. Also check the USB cable, power, and that the official editor or other apps are not using the GP-200. If the official editor also cannot connect in MIDI mode, the problem is the pedal/USB, not this editor.")}",UiText.T("Conexión GP-200"));
             }
         }
         finally

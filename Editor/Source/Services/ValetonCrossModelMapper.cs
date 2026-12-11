@@ -51,7 +51,7 @@ public static class ValetonCrossModelMapper
             var wah = source.GetEffect(1);
             if (wah.Enabled)
             {
-                notes.Add("Bloque WAH integrado en la ganancia del bloque PRE (GP-100 compatible).");
+                notes.Add(UiText.T("Bloque WAH integrado en la ganancia del bloque PRE (GP-100 compatible)."));
             }
 
             var vol = source.GetEffect(10);
@@ -59,14 +59,14 @@ public static class ValetonCrossModelMapper
             {
                 int newVol = Math.Clamp((int)(source.Volume * (vol.Parameters.ElementAtOrDefault(0) / 50f)), 0, 100);
                 targetDoc.SetGeneral(source.Name, newVol, source.Tempo);
-                notes.Add($"Bloque VOL consolidado en Volumen de Patch ({newVol}).");
+                notes.Add(UiText.T($"Bloque VOL consolidado en Volumen de Patch ({newVol})."));
             }
 
             // Disable Words 13/14 Dual Chain (GP-100 only supports series routing)
             if (ChainRouting.Enabled(targetDoc.FxLoopMode))
             {
                 ChainRouting.SetEnabled(targetDoc, false, 0, 0);
-                notes.Add("Ruteo Paralelo A/B colapsado a Serie (GP-100 no soporta doble cadena).");
+                notes.Add(UiText.T("Ruteo Paralelo A/B colapsado a Serie (GP-100 no soporta doble cadena)."));
             }
         }
         else if (sourceModel == ValetonDeviceModel.GP100 && targetModel is ValetonDeviceModel.GP200_Standard or ValetonDeviceModel.GP200_LT or ValetonDeviceModel.GP200_JR)
@@ -74,7 +74,7 @@ public static class ValetonCrossModelMapper
             // Expand 9 modules to 11 modules: Initialize WAH (1) and VOL (10) as standard blocks
             targetDoc.SetEffect(1, false, new float[10], 0);
             targetDoc.SetEffect(10, true, [50f], 0);
-            notes.Add("Cadena expandida a 11 módulos completos GP-200 (Bloques WAH y VOL inicializados).");
+            notes.Add(UiText.T("Cadena expandida a 11 módulos completos GP-200 (Bloques WAH y VOL inicializados)."));
         }
 
         if (targetModel == ValetonDeviceModel.GP200_JR)
